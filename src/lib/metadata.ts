@@ -11,7 +11,7 @@ export function absoluteUrl(path = "") {
 
 export function metadataFor(path: keyof typeof routeMetadata): Metadata {
   const meta = routeMetadata[path];
-  const title = `${meta.title} | ${siteConfig.name}`;
+  const title = meta.title;
   const url = absoluteUrl(path);
 
   return {

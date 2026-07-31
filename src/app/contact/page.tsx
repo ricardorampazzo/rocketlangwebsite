@@ -31,27 +31,27 @@ export default function ContactPage() {
             <dt className="font-semibold text-slate-950">Name</dt>
             <dd className="mt-1">{siteConfig.ownerName}</dd>
           </div>
-          <div>
-            <dt className="font-semibold text-slate-950">Email</dt>
-            <dd className="mt-1">
-              {siteConfig.contactEmail ? (
+          {siteConfig.contactEmail ? (
+            <div>
+              <dt className="font-semibold text-slate-950">Email</dt>
+              <dd className="mt-1">
                 <a href={`mailto:${siteConfig.contactEmail}`} className="text-teal-700">
                   {siteConfig.contactEmail}
                 </a>
-              ) : (
-                "Contact email is not configured yet."
-              )}
-            </dd>
-          </div>
+              </dd>
+            </div>
+          ) : null}
           <div>
             <dt className="font-semibold text-slate-950">Country</dt>
             <dd className="mt-1">{siteConfig.country}</dd>
           </div>
         </dl>
       </Section>
-      <Section title="Send a Message" tone="mint">
-        <ContactForm email={siteConfig.contactEmail} />
-      </Section>
+      {siteConfig.contactEmail ? (
+        <Section title="Send a Message" tone="mint">
+          <ContactForm email={siteConfig.contactEmail} />
+        </Section>
+      ) : null}
     </>
   );
 }

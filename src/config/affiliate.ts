@@ -1,40 +1,36 @@
+import { analyticsConfigured, getRocketRel, getRocketUrl, rocketConfig } from "@/config/rocket";
+
 export const affiliateConfig = {
-  affiliateMode: process.env.NEXT_PUBLIC_AFFILIATE_MODE === "true",
-  rocketDestinationUrl: process.env.NEXT_PUBLIC_ROCKET_DESTINATION_URL || "",
-  rocketOfficialUrl: process.env.NEXT_PUBLIC_ROCKET_OFFICIAL_URL || "",
-  gaId: process.env.NEXT_PUBLIC_GA_ID || "",
-  gtmId: process.env.NEXT_PUBLIC_GTM_ID || "",
+  affiliateMode: rocketConfig.affiliateMode,
+  rocketDestinationUrl: rocketConfig.affiliateUrl,
+  rocketOfficialUrl: rocketConfig.officialHomepage,
+  gaId: rocketConfig.gaId,
+  gtmId: rocketConfig.gtmId,
 };
 
 export const affiliateDisclosure =
-  "Affiliate disclosure: We may earn a commission if you make a purchase through links on this page, at no additional cost to you.";
-
-export const safeMissingDetailsMessage =
-  "Current details should be confirmed directly on the provider's website.";
+  "Some links on this website are affiliate links. We may earn a commission if you make a qualifying purchase through one of these links, at no additional cost to you.";
 
 export const allowedCtaLabels = [
-  "View Current Course Options",
-  "Check Current Pricing",
-  "Visit the Provider's Website",
+  "Try Rocket Languages Free",
+  "Explore the Free Trial",
   "See Available Languages",
+  "Check Current Courses and Pricing",
+  "Visit the Provider's Website",
+  "Review Current Course Options",
+  "Explore the Rocket Languages Free Trial",
+  "View Current Course Options",
+  "Read the Official Refund Policy",
+  "Check Current Pricing",
 ] as const;
 
 export type AllowedCtaLabel = (typeof allowedCtaLabels)[number];
 
 export function getRocketDestinationUrl() {
-  if (affiliateConfig.affiliateMode) {
-    return affiliateConfig.rocketDestinationUrl;
-  }
-
-  return affiliateConfig.rocketOfficialUrl || affiliateConfig.rocketDestinationUrl;
+  return getRocketUrl("provider");
 }
 
 export function getExternalRel() {
-  return affiliateConfig.affiliateMode
-    ? "sponsored nofollow noopener"
-    : "nofollow noopener";
+  return getRocketRel("provider");
 }
-
-export function analyticsConfigured() {
-  return Boolean(affiliateConfig.gaId || affiliateConfig.gtmId);
-}
+export { analyticsConfigured };

@@ -1,54 +1,25 @@
-import type { FaqItem } from "@/types/content";
+import { rocketLanguagesContent } from "@/content/rocket-languages";
 
 export const homeContent = {
-  heroTitle: "Find an Online Language-Learning Method That Fits Your Goals",
-  heroSubtitle:
-    "Independent guides about course structure, study methods, speaking practice, pricing models, and other factors to consider before choosing an online language program.",
-  sitePurpose:
-    "This website organizes practical information about online language-learning options so readers can compare formats, questions, and tradeoffs before visiting a provider website.",
-  learningMethods: [
-    "Structured self-paced courses",
-    "Practice apps for vocabulary and review",
-    "Private lessons or live tutoring",
-    "Audio lessons for listening and repetition",
-    "Reading and writing practice",
-    "Conversation practice with feedback",
-  ],
-  evaluationCriteria: [
-    "Learning format and lesson structure",
-    "Speaking and pronunciation practice",
-    "Available languages and beginner support",
-    "Device access and usability",
-    "Pricing model, cancellation, and refund information",
-    "Clear limitations and fit for different learners",
-  ],
-  choosingSteps: [
-    "Start with your target language and current level.",
-    "Decide whether you need structure, live practice, or independent flexibility.",
-    "Confirm pricing, cancellation, and refund details directly with the provider.",
-    "Look for realistic study expectations instead of guaranteed outcomes.",
-  ],
+  metadata: {
+    title: "Rocket Languages Guide: Course Features, Languages and Free Trial",
+    description:
+      "An independent guide to Rocket Languages, including its course structure, language options, pronunciation tools, apps, lifetime access, free trial and refund policy.",
+  },
+  hero: rocketLanguagesContent.hero,
+  trustFactsTitle: "Key Facts Reported by Rocket Languages",
+  trustFacts: rocketLanguagesContent.trustFacts,
+  trustFactsNote: rocketLanguagesContent.trustFactsNote,
+  primaryCtaSupport:
+    "The provider offers a free trial with access to sample course content. No credit card is required on the official trial pages.",
+  secondaryCtaSupport:
+    "Course availability, levels, payment options and prices vary. Confirm current details directly with Rocket Languages.",
+  finalCta: {
+    title: "See Whether the Course Format Fits the Way You Want to Learn",
+    text:
+      "The free trial is the clearest way to inspect the lesson types, explore the interface and compare the available level with your current ability before making a purchase.",
+    primaryCta: "Try Rocket Languages Free",
+    secondaryCta: "Check Current Pricing",
+  },
+  faq: rocketLanguagesContent.faq.slice(0, 6),
 };
-
-export const homeFaqs: FaqItem[] = [
-  {
-    question: "Is this website operated by Rocket Languages?",
-    answer:
-      "No. This is an independently operated informational website and is not owned, managed, or endorsed by Rocket Languages.",
-  },
-  {
-    question: "Does this website guarantee language-learning results?",
-    answer:
-      "No. Learning outcomes depend on many factors, including prior experience, study consistency, practice quality, and the course format.",
-  },
-  {
-    question: "Why are some product details not listed?",
-    answer:
-      "When a detail has not been confirmed from a reliable source, this website avoids publishing it and asks readers to confirm current details directly with the provider.",
-  },
-  {
-    question: "Can pricing and course details change?",
-    answer:
-      "Yes. Provider information, pricing, features, cancellation terms, and refund policies can change. Current details should be checked on the provider's website.",
-  },
-];

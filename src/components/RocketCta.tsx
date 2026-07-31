@@ -1,8 +1,7 @@
 "use client";
 
 import { useMemo } from "react";
-import { affiliateConfig, getExternalRel, getRocketDestinationUrl } from "@/config/affiliate";
-import type { AllowedCtaLabel } from "@/config/affiliate";
+import { getRocketRel, getRocketUrl, rocketConfig, type RocketCtaVariant } from "@/config/rocket";
 import { appendSessionUtm } from "@/lib/utm";
 
 function getStoredUtm() {
@@ -22,24 +21,24 @@ function getStoredUtm() {
   }
 }
 
-export function AffiliateButton({ label }: { label: AllowedCtaLabel }) {
-  const href = getRocketDestinationUrl();
-  const rel = getExternalRel();
+export function RocketCta({
+  variant,
+  label,
+  location,
+}: {
+  variant: RocketCtaVariant;
+  label: string;
+  location: string;
+}) {
+  const href = getRocketUrl(variant);
+  const rel = getRocketRel(variant);
   const finalHref = useMemo(() => {
-    if (!href || typeof window === "undefined") {
+    if (!href || typeof window === "undefined" || !rocketConfig.affiliateMode) {
       return href;
     }
 
     return appendSessionUtm(href, getStoredUtm());
   }, [href]);
-
-  if (!href) {
-    return (
-      <span className="inline-flex min-h-12 items-center justify-center rounded-md border border-slate-300 bg-slate-100 px-5 py-3 text-sm font-semibold text-slate-600">
-        Provider link pending confirmation
-      </span>
-    );
-  }
 
   function handleClick() {
     if (typeof window === "undefined") {
@@ -56,9 +55,10 @@ export function AffiliateButton({ label }: { label: AllowedCtaLabel }) {
       page: window.location.pathname,
       button_text: label,
       destination: finalHref,
+      location,
       utm_params: getStoredUtm(),
       clicked_at: new Date().toISOString(),
-      affiliate_mode: affiliateConfig.affiliateMode,
+      affiliate_mode: rocketConfig.affiliateMode,
     });
   }
 

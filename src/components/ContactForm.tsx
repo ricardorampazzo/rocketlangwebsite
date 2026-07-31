@@ -6,11 +6,7 @@ export function ContactForm({ email }: { email: string }) {
   const [error, setError] = useState("");
 
   if (!email) {
-    return (
-      <div className="rounded-lg border border-amber-200 bg-amber-50 p-5 text-sm leading-6 text-amber-950">
-        Contact email is not configured yet. Add a contact email before public submission.
-      </div>
-    );
+    return null;
   }
 
   function handleSubmit(event: React.FormEvent<HTMLFormElement>) {

@@ -39,8 +39,10 @@ NEXT_PUBLIC_SITE_NAME="Language Learning Guide"
 NEXT_PUBLIC_SITE_URL="https://example.com"
 NEXT_PUBLIC_CONTACT_EMAIL=""
 NEXT_PUBLIC_AFFILIATE_MODE=false
-NEXT_PUBLIC_ROCKET_DESTINATION_URL=""
-NEXT_PUBLIC_ROCKET_OFFICIAL_URL=""
+NEXT_PUBLIC_ROCKET_OFFICIAL_URL=https://www.rocketlanguages.com/
+NEXT_PUBLIC_ROCKET_PRICING_URL=https://www.rocketlanguages.com/pricing
+NEXT_PUBLIC_ROCKET_FREE_TRIAL_URL=https://www.rocketlanguages.com/
+NEXT_PUBLIC_ROCKET_AFFILIATE_URL=
 NEXT_PUBLIC_GA_ID=""
 NEXT_PUBLIC_GTM_ID=""
 ```
@@ -92,8 +94,10 @@ Cada afirmação específica deve estar associada a uma fonte, uma URL pública,
 
 Configure os links apenas por variáveis:
 
-- `NEXT_PUBLIC_ROCKET_OFFICIAL_URL`: URL oficial usada no modo de avaliação.
-- `NEXT_PUBLIC_ROCKET_DESTINATION_URL`: URL de afiliado usada quando o modo afiliado estiver ativo.
+- `NEXT_PUBLIC_ROCKET_OFFICIAL_URL`: URL oficial usada para links gerais no modo de avaliação.
+- `NEXT_PUBLIC_ROCKET_PRICING_URL`: URL oficial usada nos CTAs de cursos e preços.
+- `NEXT_PUBLIC_ROCKET_FREE_TRIAL_URL`: URL oficial usada nos CTAs de free trial.
+- `NEXT_PUBLIC_ROCKET_AFFILIATE_URL`: URL aprovada usada quando o modo afiliado estiver ativo.
 
 Não altere páginas manualmente para trocar o destino dos CTAs.
 
@@ -103,10 +107,10 @@ Depois da aprovação humana:
 
 ```env
 NEXT_PUBLIC_AFFILIATE_MODE=true
-NEXT_PUBLIC_ROCKET_DESTINATION_URL="https://link-aprovado.example"
+NEXT_PUBLIC_ROCKET_AFFILIATE_URL="https://link-aprovado.example"
 ```
 
-O componente `AffiliateButton` passa a usar `rel="sponsored nofollow noopener"` e o disclosure aparece próximo aos CTAs.
+O componente `RocketCta` passa a usar `rel="sponsored nofollow noopener"` e o disclosure aparece próximo aos CTAs.
 
 ## Analytics
 

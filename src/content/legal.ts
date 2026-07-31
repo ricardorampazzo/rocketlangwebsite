@@ -1,15 +1,12 @@
 export const evaluationCriteria = [
-  "Clarity of public information",
-  "Learning format and lesson structure",
-  "Study resources and practice methods",
-  "Available languages",
-  "Device access",
-  "Pricing model",
-  "Cancellation information",
-  "Refund information",
-  "Suitable audiences",
-  "Important limitations",
-  "Date of last verification",
+  "Official product information",
+  "Course structure",
+  "Speaking and pronunciation",
+  "Access and compatibility",
+  "Pricing transparency",
+  "Trial and refund information",
+  "Limitations",
+  "Verification dates",
 ];
 
 export const editorialPrinciples = [
