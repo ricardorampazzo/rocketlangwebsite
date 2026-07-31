@@ -1,36 +1,162 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Language Learning Guide
 
-## Getting Started
+Site editorial independente em inglês sobre métodos, cursos e plataformas de aprendizado de idiomas online. O projeto foi criado para avaliação inicial no processo de afiliados da Rocket Languages, sem afirmar parceria, aprovação ou relação oficial.
 
-First, run the development server:
+## Tecnologias
+
+- Next.js com App Router
+- TypeScript
+- Tailwind CSS
+- Server Components por padrão
+- Componentes client somente para menu mobile, consentimento, contato via mailto e rastreamento opcional
+- Pré-renderização estática automática das páginas informativas pelo Next.js
+
+## Instalação
+
+```bash
+npm install
+```
+
+## Execução local
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Validação
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```bash
+npm run lint
+npm run build
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Variáveis de ambiente
 
-## Learn More
+Copie `.env.example` para `.env.local` e preencha apenas o que estiver confirmado.
 
-To learn more about Next.js, take a look at the following resources:
+```env
+NEXT_PUBLIC_SITE_NAME="Language Learning Guide"
+NEXT_PUBLIC_SITE_URL="https://example.com"
+NEXT_PUBLIC_CONTACT_EMAIL=""
+NEXT_PUBLIC_AFFILIATE_MODE=false
+NEXT_PUBLIC_ROCKET_DESTINATION_URL=""
+NEXT_PUBLIC_ROCKET_OFFICIAL_URL=""
+NEXT_PUBLIC_GA_ID=""
+NEXT_PUBLIC_GTM_ID=""
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+O modo inicial deve permanecer:
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+```env
+NEXT_PUBLIC_AFFILIATE_MODE=false
+```
 
-## Deploy on Vercel
+## Estrutura
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+```text
+src/
+  app/                 rotas, páginas, sitemap, robots e 404
+  components/          componentes reutilizáveis
+  config/              nome do site, URLs, modo afiliado e metadados
+  content/             conteúdo editorial centralizado
+  lib/                 helpers de metadata e UTM
+  types/               tipos compartilhados
+public/                imagem autoral usada no hero
+```
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Edição de conteúdo
+
+- Conteúdo geral da home: `src/content/home.ts`
+- Guia de aprendizado online: `src/content/learning-guide.ts`
+- Dados da Rocket Languages: `src/content/rocket-languages.ts`
+- Políticas e critérios editoriais: `src/content/legal.ts`
+
+Não inclua preços, idiomas disponíveis, recursos, datas ou políticas sem fonte verificável. Quando um dado não estiver confirmado, deixe o campo vazio para que o site use a mensagem segura.
+
+## Adição de fontes
+
+Adicione fontes em `src/content/rocket-languages.ts` usando:
+
+```ts
+{
+  title: "Source title",
+  url: "https://example.com",
+  verifiedAt: "2026-07-30",
+  supports: ["Specific claim supported by this source"]
+}
+```
+
+Cada afirmação específica deve estar associada a uma fonte, uma URL pública, uma data de verificação e a lista de pontos sustentados.
+
+## Troca de links
+
+Configure os links apenas por variáveis:
+
+- `NEXT_PUBLIC_ROCKET_OFFICIAL_URL`: URL oficial usada no modo de avaliação.
+- `NEXT_PUBLIC_ROCKET_DESTINATION_URL`: URL de afiliado usada quando o modo afiliado estiver ativo.
+
+Não altere páginas manualmente para trocar o destino dos CTAs.
+
+## Ativação do modo afiliado
+
+Depois da aprovação humana:
+
+```env
+NEXT_PUBLIC_AFFILIATE_MODE=true
+NEXT_PUBLIC_ROCKET_DESTINATION_URL="https://link-aprovado.example"
+```
+
+O componente `AffiliateButton` passa a usar `rel="sponsored nofollow noopener"` e o disclosure aparece próximo aos CTAs.
+
+## Analytics
+
+Analytics é opcional:
+
+- `NEXT_PUBLIC_GA_ID`
+- `NEXT_PUBLIC_GTM_ID`
+
+Se ambos estiverem vazios, nenhum script é carregado. Se algum estiver configurado, o banner de consentimento aparece e os scripts só carregam após aceite. O evento de clique externo é `outbound_provider_click`.
+
+## Deploy na Vercel
+
+1. Configure as variáveis no painel da Vercel.
+2. Confirme que `NEXT_PUBLIC_AFFILIATE_MODE=false` antes da avaliação.
+3. Rode `npm run lint` e `npm run build`.
+4. Publique com HTTPS.
+5. Teste as rotas principais e políticas.
+
+## Checklist pré-aprovação
+
+- Site publicado com HTTPS.
+- Domínio genérico configurado em `NEXT_PUBLIC_SITE_URL`.
+- Nenhuma alegação de parceria.
+- Modo afiliado desativado.
+- About preenchido.
+- Contato configurado.
+- Políticas publicadas.
+- Fontes revisadas.
+- Nenhum dado inventado.
+- Nenhum preço sem data de verificação.
+- Nenhuma promessa de fluência.
+- Funcionamento no celular.
+- Build sem erros.
+- Links testados.
+- URL pronta para envio à Rocket Languages.
+
+## Checklist pós-aprovação
+
+- Inserir link aprovado.
+- Ativar `NEXT_PUBLIC_AFFILIATE_MODE=true`.
+- Revisar disclosure.
+- Testar `rel="sponsored nofollow noopener"`.
+- Testar link externo.
+- Configurar rastreamento, se necessário.
+- Confirmar regras de Google Ads.
+- Confirmar brand bidding.
+- Confirmar países autorizados.
+- Enviar versão final para revisão, se solicitado.
+- Iniciar publicidade somente depois da aprovação.
+
+## Revisão jurídica
+
+As páginas legais são textos operacionais coerentes com a implementação atual, mas não substituem revisão jurídica. Faça revisão legal antes da publicação definitiva, especialmente se houver analytics, tráfego pago, coleta de contatos ou links de afiliado.
