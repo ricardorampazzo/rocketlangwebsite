@@ -1,15 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
-import { Faq } from "@/components/Faq";
-import { IndependenceNotice } from "@/components/Notice";
 import { Section } from "@/components/Section";
 import { StructuredData } from "@/components/StructuredData";
-import {
-  choosingQuestions,
-  learningGuideContent,
-  learningGuideFaqs,
-} from "@/content/learning-guide";
+import { learningGuideContent } from "@/content/learning-guide";
 import { siteConfig } from "@/config/site";
 import { absoluteUrl, metadataFor } from "@/lib/metadata";
 
@@ -24,7 +18,7 @@ export default function OnlineLanguageLearningPage() {
           "@type": "Article",
           headline: learningGuideContent.title,
           description:
-            "A neutral guide to online language-learning formats, pricing models, device access, cancellation, and refund questions.",
+            "A guide to matching an online language-learning course with language, level, lesson structure, speaking tools, access, pricing and refund policy.",
           author: { "@type": "Person", name: siteConfig.ownerName },
           publisher: { "@type": "Organization", name: siteConfig.name },
           mainEntityOfPage: absoluteUrl("/online-language-learning"),
@@ -40,14 +34,13 @@ export default function OnlineLanguageLearningPage() {
             <h1 className="mt-4 text-4xl font-semibold tracking-normal text-slate-950 sm:text-5xl">
               {learningGuideContent.title}
             </h1>
-            <p className="mt-6 text-lg leading-8 text-slate-700">{learningGuideContent.intro}</p>
-            <div className="mt-8">
-              <IndependenceNotice />
-            </div>
+            <p className="mt-6 text-lg leading-8 text-slate-700">
+              {learningGuideContent.intro}
+            </p>
           </div>
         </section>
 
-        <Section title="Common Online Learning Formats" tone="white">
+        <Section title="Course Selection Criteria" tone="white">
           <div className="grid gap-5 md:grid-cols-2">
             {learningGuideContent.sections.map((section) => (
               <section key={section.title} className="rounded-lg border border-slate-200 bg-white p-6">
@@ -58,26 +51,12 @@ export default function OnlineLanguageLearningPage() {
           </div>
         </Section>
 
-        <Section title="Questions to Ask Before Choosing a Language Course" tone="mint">
-          <ul className="grid gap-3 md:grid-cols-2">
-            {choosingQuestions.map((question) => (
-              <li key={question} className="rounded-lg bg-white p-4 text-sm font-medium text-slate-800">
-                {question}
-              </li>
-            ))}
-          </ul>
-        </Section>
-
-        <Section title="Frequently Asked Questions" tone="white">
-          <Faq items={learningGuideFaqs} />
-        </Section>
-
-        <Section title="Next Step">
+        <Section title="Next Step" tone="mint">
           <Link
             href="/rocket-languages-overview"
             className="inline-flex min-h-12 items-center justify-center rounded-md bg-teal-700 px-5 py-3 text-sm font-semibold text-white hover:bg-teal-800"
           >
-            Read the Rocket Languages Overview
+            {learningGuideContent.internalCta}
           </Link>
         </Section>
       </article>

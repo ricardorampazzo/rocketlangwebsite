@@ -4,7 +4,12 @@ import { absoluteUrl } from "@/lib/metadata";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const routes = Array.from(
-    new Set(["/", ...navItems.map((item) => item.href), ...legalNavItems.map((item) => item.href)]),
+    new Set([
+      "/",
+      ...navItems.map((item) => item.href),
+      ...legalNavItems.map((item) => item.href),
+      "/rocket-languages-review",
+    ]),
   );
 
   return routes.map((route) => ({

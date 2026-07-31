@@ -8,13 +8,13 @@ export const siteConfig = {
   contactEmail: process.env.NEXT_PUBLIC_CONTACT_EMAIL || "",
   country: "Brazil",
   ownerName: "Ricardo Sanches",
-  defaultTitle: "Language Learning Guide | Independent Online Course Guides",
+  defaultTitle: "Rocket Languages Guide: Course Features, Languages and Free Trial",
   defaultDescription:
-    "Independent editorial guides about online language-learning methods, course structure, pricing models, speaking practice, and provider considerations.",
+    "An independent guide to Rocket Languages, including its course structure, language options, pronunciation tools, apps, lifetime access, free trial and refund policy.",
   shareImage: "/language-learning-hero.png",
   currentYear: new Date().getFullYear(),
   independenceNotice:
-    "Independent website notice: This website is independently operated and is not owned, managed, or endorsed by Rocket Languages.",
+    "Independent website notice: This website is independently operated and is not owned or managed by Rocket Languages.",
 };
 
 export const navItems: NavItem[] = [
@@ -35,9 +35,9 @@ export const legalNavItems: NavItem[] = [
 
 export const routeMetadata: Record<string, { title: string; description: string }> = {
   "/": {
-    title: "Find an Online Language-Learning Method That Fits Your Goals",
+    title: "Rocket Languages Guide: Course Features, Languages and Free Trial",
     description:
-      "Independent guidance for comparing online language-learning programs, study formats, speaking practice, pricing models, and provider considerations.",
+      "An independent guide to Rocket Languages, including its course structure, language options, pronunciation tools, apps, lifetime access, free trial and refund policy.",
   },
   "/online-language-learning": {
     title: "How to Choose an Online Language-Learning Program",
@@ -45,17 +45,22 @@ export const routeMetadata: Record<string, { title: string; description: string 
       "A neutral guide to structured courses, apps, tutoring, audio lessons, independent study, pricing models, cancellation, and refund questions.",
   },
   "/rocket-languages-overview": {
-    title: "Rocket Languages Overview: Features, Learning Format and Important Considerations",
+    title: "Rocket Languages Overview: Features, Languages, Free Trial and Pricing",
     description:
-      "An independent informational overview of Rocket Languages with safe fallbacks for details that should be confirmed directly on the provider website.",
+      "A factual, independent overview of Rocket Languages covering course structure, voice recognition, audio lessons, language options, mobile access, lifetime access, pricing and refunds.",
+  },
+  "/rocket-languages-review": {
+    title: "Rocket Languages Overview: Features, Languages, Free Trial and Pricing",
+    description:
+      "A factual, independent overview of Rocket Languages covering course structure, voice recognition, audio lessons, language options, mobile access, lifetime access, pricing and refunds.",
   },
   "/how-we-evaluate": {
-    title: "How We Evaluate Online Language-Learning Options",
+    title: "How We Evaluate Language-Learning Products",
     description:
-      "The editorial method used to organize information about course structure, features, devices, pricing, limitations, and verification dates.",
+      "How this website organizes verifiable product information, course structure, pronunciation tools, access, pricing transparency, trial details and limitations.",
   },
   "/about": {
-    title: "About This Independent Language-Learning Guide",
+    title: "About This Website",
     description:
       "Learn about Ricardo Sanches and the purpose of this independent informational website about online language-learning options.",
   },

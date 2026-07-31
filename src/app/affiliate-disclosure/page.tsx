@@ -1,12 +1,26 @@
 import type { Metadata } from "next";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { Section } from "@/components/Section";
-import { affiliateConfig, affiliateDisclosure } from "@/config/affiliate";
+import { rocketConfig } from "@/config/rocket";
 import { metadataFor } from "@/lib/metadata";
 
 export const metadata: Metadata = metadataFor("/affiliate-disclosure");
 
+const preApprovalText = [
+  "This website is currently being prepared for editorial and partner review. It does not currently use an active Rocket Languages affiliate link.",
+  "In the future, some external links may become affiliate links. If that happens, the website may earn a commission when a visitor makes a qualifying purchase, at no additional cost to the visitor.",
+  "Affiliate relationships will not change the price paid by the customer and should not determine the factual information or limitations presented in our content.",
+];
+
+const affiliateText = [
+  "Some links on this website are affiliate links. We may earn a commission if you make a qualifying purchase through one of these links, at no additional cost to you.",
+  "This website is independently operated and is not the official Rocket Languages website. Product details, prices, offers and policies should be confirmed directly with the provider before purchasing.",
+  "Affiliate compensation does not permit us to invent product features, guarantee outcomes or hide relevant limitations.",
+];
+
 export default function AffiliateDisclosurePage() {
+  const paragraphs = rocketConfig.affiliateMode ? affiliateText : preApprovalText;
+
   return (
     <>
       <Breadcrumbs current="Affiliate Disclosure" />
@@ -24,24 +38,11 @@ export default function AffiliateDisclosurePage() {
           </p>
         </div>
       </section>
-      <Section title="Current Affiliate Mode" tone="white">
-        <p className="rounded-lg border border-slate-200 bg-white p-6 text-sm leading-6 text-slate-700">
-          {affiliateConfig.affiliateMode
-            ? affiliateDisclosure
-            : "Affiliate mode is currently disabled. This website is not currently using affiliate links."}
-        </p>
-      </Section>
-      <Section title="How Affiliate Links May Work" tone="mint">
+      <Section title={rocketConfig.affiliateMode ? "Affiliate Links" : "Pre-Approval Status"} tone="white">
         <div className="grid gap-4">
-          {[
-            "This website may earn a commission if a visitor makes a purchase through certain links.",
-            "A commission should not increase the price paid by the visitor.",
-            "Affiliate compensation should not determine editorial conclusions.",
-            "Prices, course details, availability, and conditions should be confirmed directly with the provider.",
-            "Not every external link is necessarily an affiliate link.",
-          ].map((item) => (
-            <p key={item} className="rounded-lg bg-white p-4 text-sm leading-6 text-slate-700">
-              {item}
+          {paragraphs.map((paragraph) => (
+            <p key={paragraph} className="rounded-lg border border-slate-200 bg-white p-6 text-sm leading-6 text-slate-700">
+              {paragraph}
             </p>
           ))}
         </div>
