@@ -1,4 +1,4 @@
-# Language Learning Guide
+# Language Learning Guide 
 
 Site editorial independente em inglês sobre métodos, cursos e plataformas de aprendizado de idiomas online. O projeto foi criado para avaliação inicial no processo de afiliados da Rocket Languages, sem afirmar parceria, aprovação ou relação oficial.
 
