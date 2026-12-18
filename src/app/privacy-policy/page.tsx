@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { Section } from "@/components/Section";
-import { analyticsConfigured } from "@/config/affiliate";
+import { analyticsConfigured, googleAdsConfigured } from "@/config/affiliate";
 import { siteConfig } from "@/config/site";
 import { metadataFor } from "@/lib/metadata";
 
@@ -46,9 +46,42 @@ export default function PrivacyPolicyPage() {
             : "Analytics is not configured. No analytics scripts are loaded while analytics environment variables are empty."}
         </p>
         <p className="mt-4 max-w-3xl text-sm leading-6 text-slate-700">
-          When analytics is configured, the website may store the consent preference in
-          local storage and preserve UTM parameters for the browsing session. The click event does
-          not intentionally collect personal information.
+          When analytics or advertising measurement is configured, the website stores the consent
+          preference in local storage. The click event does not intentionally collect personal
+          information.
+        </p>
+      </Section>
+      <Section title="Google Ads and Conversion Measurement" tone="mint">
+        <p className="max-w-3xl text-sm leading-6 text-slate-700">
+          {googleAdsConfigured()
+            ? "This website advertises on Google Ads and uses the Google tag (gtag.js) to measure conversions. The conversion that is measured is a click on a button that leads to the course provider's website."
+            : "Google Ads conversion measurement is not configured. The Google Ads tag is not loaded while its environment variable is empty."}
+        </p>
+        <p className="mt-4 max-w-3xl text-sm leading-6 text-slate-700">
+          When it is configured, the tag runs with Google Consent Mode v2. Advertising storage,
+          advertising user data, advertising personalization and analytics storage all start as
+          denied. In that state the Google tag loads and can send limited, cookieless signals to
+          Google, such as the fact that a button was clicked, the page address and general
+          browser information, but it does not read or write advertising or analytics cookies. If
+          you choose Accept in the consent banner, those four settings change to granted and
+          Google may use cookies and advertising identifiers to attribute the click to an ad. If
+          you choose Reject, they stay denied. You can change your choice at any time with the
+          Cookie settings button.
+        </p>
+        <p className="mt-4 max-w-3xl text-sm leading-6 text-slate-700">
+          Data sent through the Google tag is processed by Google under its own privacy policy.
+          This website does not receive information that identifies you from Google Ads.
+        </p>
+      </Section>
+      <Section title="Campaign Parameters and Affiliate Links" tone="white">
+        <p className="max-w-3xl text-sm leading-6 text-slate-700">
+          If you arrive from an advertisement, the page address may contain campaign parameters:
+          UTM parameters, a two-letter country code and a short campaign label. The website keeps
+          them in your browser&apos;s session storage until you close the tab. When affiliate
+          links are active, a short tracking code built from the page language, that country code
+          and that campaign label is added to the outbound link, so a later sale can be matched
+          to a campaign. The code does not contain your name, email address or any other personal
+          identifier.
         </p>
       </Section>
       <Section title="External Links" tone="mint">

@@ -1,9 +1,11 @@
 export function Section({
+  id,
   eyebrow,
   title,
   children,
   tone = "light",
 }: {
+  id?: string;
   eyebrow?: string;
   title: string;
   children: React.ReactNode;
@@ -13,7 +15,7 @@ export function Section({
     tone === "white" ? "bg-white" : tone === "mint" ? "bg-[#e8f4ef]" : "bg-[#fbfaf7]";
 
   return (
-    <section className={`${toneClass} px-4 py-16 sm:px-6 lg:px-8`}>
+    <section id={id} className={`${toneClass} scroll-mt-20 px-4 py-16 sm:px-6 lg:px-8`}>
       <div className="mx-auto max-w-7xl">
         <div className="max-w-3xl">
           {eyebrow ? (

@@ -1,62 +1,77 @@
 "use client";
 
-import { useMemo } from "react";
-import { getRocketRel, getRocketUrl, rocketConfig, type RocketCtaVariant } from "@/config/rocket";
-import { appendSessionUtm } from "@/lib/utm";
+import { useSyncExternalStore } from "react";
+import {
+  getAdsConversionTarget,
+  getAffiliateUrl,
+  getRocketRel,
+  getRocketUrl,
+  languageLinks,
+  rocketConfig,
+  type RocketCtaVariant,
+} from "@/config/rocket";
+import { buildAffiliateHref, buildTid, readSessionParams } from "@/lib/campaign";
+import { CONSENT_STORAGE_KEY } from "@/lib/gtag";
+import type { CourseLanguage } from "@/types/content";
 
-function getStoredUtm() {
-  if (typeof window === "undefined") {
-    return {};
-  }
-
-  const stored = window.sessionStorage.getItem("site_utm_params");
-  if (!stored) {
-    return {};
-  }
-
-  try {
-    return JSON.parse(stored) as Record<string, string>;
-  } catch {
-    return {};
-  }
-}
+const subscribeToNothing = () => () => {};
 
 export function RocketCta({
   variant,
   label,
   location,
+  language,
 }: {
   variant: RocketCtaVariant;
   label: string;
   location: string;
+  language?: CourseLanguage;
 }) {
-  const href = getRocketUrl(variant);
+  const href = getRocketUrl(variant, language);
   const rel = getRocketRel(variant);
-  const finalHref = useMemo(() => {
-    if (!href || typeof window === "undefined" || !rocketConfig.affiliateMode) {
-      return href;
-    }
+  const isAffiliateLink = Boolean(getAffiliateUrl(variant, language));
+  const tidCode = language ? languageLinks[language].tidCode : "";
 
-    return appendSessionUtm(href, getStoredUtm());
-  }, [href]);
+  // The server renders the plain link. In the browser the affiliate link also gets the session
+  // UTM parameters and the ClickBank tid (<language><country><campaign>).
+  const finalHref = useSyncExternalStore(
+    subscribeToNothing,
+    () => {
+      if (!isAffiliateLink) {
+        return href;
+      }
+
+      const session = readSessionParams();
+      return buildAffiliateHref(href, session, buildTid(tidCode, session.campaign));
+    },
+    () => href,
+  );
 
   function handleClick() {
-    if (typeof window === "undefined") {
+    const gtag = window.gtag;
+    if (typeof gtag !== "function") {
       return;
     }
 
-    const consent = window.localStorage.getItem("analytics_consent");
-    const gtag = window.gtag;
-    if (consent !== "accepted" || typeof gtag !== "function") {
+    // Google Ads conversion. It is sent whatever the consent choice: Consent Mode decides
+    // whether the ping may use cookies. The refund-policy link is not an offer click.
+    const conversionTarget = getAdsConversionTarget();
+    if (conversionTarget && variant !== "refund") {
+      gtag("event", "conversion", { send_to: conversionTarget });
+    }
+
+    const consent = window.localStorage.getItem(CONSENT_STORAGE_KEY);
+    if (consent !== "accepted" || !rocketConfig.gaId) {
       return;
     }
 
     gtag("event", "outbound_provider_click", {
+      send_to: rocketConfig.gaId,
       page: window.location.pathname,
       button_text: label,
       destination: finalHref,
       location,
-      utm_params: getStoredUtm(),
+      utm_params: readSessionParams().utm,
       clicked_at: new Date().toISOString(),
       affiliate_mode: rocketConfig.affiliateMode,
     });
@@ -68,7 +83,12 @@ export function RocketCta({
       target="_blank"
       rel={rel}
       onClick={handleClick}
-      className="inline-flex min-h-12 items-center justify-center rounded-md bg-teal-700 px-5 py-3 text-sm font-semibold text-white shadow-sm hover:bg-teal-800"
+      onAuxClick={(event) => {
+        if (event.button === 1) {
+          handleClick();
+        }
+      }}
+      className="inline-flex min-h-12 items-center justify-center rounded-md bg-teal-700 px-5 py-3 text-center text-sm font-semibold text-white shadow-sm hover:bg-teal-800"
     >
       {label}
     </a>

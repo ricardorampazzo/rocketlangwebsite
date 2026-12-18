@@ -41,6 +41,97 @@ export interface ContentSection {
   };
 }
 
+export type CourseLanguage = "spanish" | "french" | "german";
+
+export interface LearningPath {
+  id: string;
+  title: string;
+  summary: string;
+  pros: string[];
+  cons: string[];
+}
+
+/**
+ * Package figures are strings so an unconfirmed value can be left empty.
+ * The page then shows the safe fallback message instead of a number.
+ */
+export interface CoursePackage {
+  name: string;
+  lessonHours: string;
+  audioLessons: string;
+  languageLessons: string;
+  cultureLessons: string;
+  practiceConversations: string;
+  voicePhrases: string;
+  listPrice: string;
+  sourceIds: string[];
+}
+
+export interface LanguagePageContent {
+  language: CourseLanguage;
+  languageName: string;
+  courseName: string;
+  path: string;
+  navLabel: string;
+  meta: { title: string; description: string };
+  verifiedAt: string;
+  displayVerifiedAt: string;
+  independentNotice: string;
+  hero: {
+    eyebrow: string;
+    title: string;
+    subtitle: string;
+    primaryCta: string;
+    secondaryCta: string;
+    destinationNote: string;
+    sourceIds: string[];
+  };
+  paths: {
+    title: string;
+    introduction: string;
+    items: LearningPath[];
+    note: string;
+  };
+  structured: {
+    title: string;
+    paragraphs: string[];
+    points: { title: string; description: string }[];
+    languageNote: string;
+    caveat: string;
+  };
+  includes: {
+    title: string;
+    introduction: string;
+    items: FactualItem[];
+    rating?: FactualItem;
+    ratingNote: string;
+  };
+  pricing: {
+    title: string;
+    introduction: string;
+    packages: CoursePackage[];
+    notes: string[];
+    ctaSupportText: string;
+    sourceIds: string[];
+  };
+  fit: {
+    title: string;
+    goodFitTitle: string;
+    goodFit: string[];
+    notFitTitle: string;
+    notFit: string[];
+    note: string;
+  };
+  faq: Required<FaqItem>[];
+  finalCta: {
+    title: string;
+    paragraph: string;
+    sourceIds: string[];
+  };
+  sourcesIntro: string;
+  sources: OfficialSource[];
+}
+
 export interface RocketLanguagesContent {
   lastVerifiedAt: string;
   displayVerifiedAt: string;

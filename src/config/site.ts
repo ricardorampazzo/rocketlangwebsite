@@ -1,3 +1,4 @@
+import { languagePages } from "@/content/languages";
 import type { NavItem } from "@/types/content";
 
 const trimTrailingSlash = (value: string) => value.replace(/\/+$/, "");
@@ -26,6 +27,15 @@ export const navItems: NavItem[] = [
   { label: "Contact", href: "/contact" },
 ];
 
+/** Language landing pages, shown as the "Languages" menu. Generated from src/content/languages. */
+export const languageNavItems: NavItem[] = languagePages.map((page) => ({
+  label: page.navLabel,
+  href: page.path,
+}));
+
+/** Flat list of every primary page: used by the mobile menu, the footer and the sitemap. */
+export const allNavItems: NavItem[] = [navItems[0], ...languageNavItems, ...navItems.slice(1)];
+
 export const legalNavItems: NavItem[] = [
   { label: "Privacy Policy", href: "/privacy-policy" },
   { label: "Affiliate Disclosure", href: "/affiliate-disclosure" },
@@ -34,6 +44,7 @@ export const legalNavItems: NavItem[] = [
 ];
 
 export const routeMetadata: Record<string, { title: string; description: string }> = {
+  ...Object.fromEntries(languagePages.map((page) => [page.path, page.meta])),
   "/": {
     title: "Rocket Languages Guide: Course Features, Languages and Free Trial",
     description:
@@ -78,7 +89,8 @@ export const routeMetadata: Record<string, { title: string; description: string 
   },
   "/privacy-policy": {
     title: "Privacy Policy",
-    description: "How this website handles contact information, technical browsing data, optional analytics, cookies, and external links.",
+    description:
+      "How this website handles contact information, technical browsing data, analytics, Google Ads conversion measurement, Consent Mode, cookies, and external links.",
   },
   "/terms-of-use": {
     title: "Terms of Use",

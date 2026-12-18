@@ -1,75 +1,42 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { CONSENT_STORAGE_KEY, syncGoogleTags, type ConsentChoice } from "@/lib/gtag";
 
-declare global {
-  interface Window {
-    dataLayer?: unknown[];
-    gtag?: (...args: unknown[]) => void;
-  }
+function readStoredChoice(): ConsentChoice | null {
+  const stored = window.localStorage.getItem(CONSENT_STORAGE_KEY);
+  return stored === "accepted" || stored === "rejected" ? stored : null;
 }
 
-function loadScript(src: string) {
-  if (document.querySelector(`script[src="${src}"]`)) {
-    return;
-  }
-
-  const script = document.createElement("script");
-  script.async = true;
-  script.src = src;
-  document.head.appendChild(script);
-}
-
-function enableAnalytics(gaId: string, gtmId: string) {
-  window.dataLayer = window.dataLayer || [];
-
-  if (gaId) {
-    window.gtag = function gtag(...args: unknown[]) {
-      window.dataLayer?.push(args);
-    };
-    window.gtag("js", new Date());
-    window.gtag("config", gaId, { anonymize_ip: true });
-    loadScript(`https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(gaId)}`);
-  }
-
-  if (gtmId) {
-    window.dataLayer.push({ "gtm.start": new Date().getTime(), event: "gtm.js" });
-    loadScript(`https://www.googletagmanager.com/gtm.js?id=${encodeURIComponent(gtmId)}`);
-  }
-}
-
-function storeUtmParams() {
-  const params = new URLSearchParams(window.location.search);
-  const utm: Record<string, string> = {};
-  params.forEach((value, key) => {
-    if (key.startsWith("utm_")) {
-      utm[key] = value;
-    }
-  });
-
-  if (Object.keys(utm).length > 0) {
-    window.sessionStorage.setItem("site_utm_params", JSON.stringify(utm));
-  }
-}
-
-export function CookieConsent({ gaId, gtmId }: { gaId: string; gtmId: string }) {
-  const [choice, setChoice] = useState<string | null>(null);
+export function CookieConsent({
+  gaId,
+  gtmId,
+  adsId,
+}: {
+  gaId: string;
+  gtmId: string;
+  adsId: string;
+}) {
+  const [choice, setChoice] = useState<ConsentChoice | null>(null);
+  const [ready, setReady] = useState(false);
 
   useEffect(() => {
-    storeUtmParams();
-    const stored = window.localStorage.getItem("analytics_consent");
+    const stored = readStoredChoice();
     setChoice(stored);
-    if (stored === "accepted") {
-      enableAnalytics(gaId, gtmId);
-    }
-  }, [gaId, gtmId]);
+    setReady(true);
+    // With Google Ads configured the tag loads now, under Consent Mode defaults of "denied".
+    // Analytics and Tag Manager still wait for an explicit accept.
+    syncGoogleTags({ adsId, gaId, gtmId }, stored);
+  }, [adsId, gaId, gtmId]);
 
-  function choose(value: "accepted" | "rejected") {
-    window.localStorage.setItem("analytics_consent", value);
+  function choose(value: ConsentChoice) {
+    window.localStorage.setItem(CONSENT_STORAGE_KEY, value);
     setChoice(value);
-    if (value === "accepted") {
-      enableAnalytics(gaId, gtmId);
-    }
+    syncGoogleTags({ adsId, gaId, gtmId }, value);
+  }
+
+  if (!ready) {
+    return null;
   }
 
   return (
@@ -79,7 +46,7 @@ export function CookieConsent({ gaId, gtmId }: { gaId: string; gtmId: string }) 
           type="button"
           className="fixed bottom-4 left-4 z-40 rounded-md border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-800 shadow"
           onClick={() => {
-            window.localStorage.removeItem("analytics_consent");
+            window.localStorage.removeItem(CONSENT_STORAGE_KEY);
             setChoice(null);
           }}
         >
@@ -88,14 +55,17 @@ export function CookieConsent({ gaId, gtmId }: { gaId: string; gtmId: string }) 
       ) : (
         <section
           aria-label="Cookie consent"
-          className="fixed bottom-4 left-4 right-4 z-50 rounded-lg border border-slate-200 bg-white p-4 shadow-xl sm:left-auto sm:max-w-md"
+          className="fixed bottom-3 left-3 right-3 z-50 rounded-lg border border-slate-200 bg-white p-3 shadow-xl sm:bottom-4 sm:left-auto sm:right-4 sm:max-w-md sm:p-4"
         >
-          <p className="text-sm font-semibold text-slate-950">Analytics consent</p>
-          <p className="mt-2 text-sm leading-6 text-slate-600">
-            This site can use optional analytics to understand aggregate page usage. Analytics
-            scripts are loaded only after you accept.
+          <p className="text-sm font-semibold text-slate-950">
+            {adsId ? "Cookie consent" : "Analytics consent"}
           </p>
-          <div className="mt-4 flex flex-wrap gap-3">
+          <p className="mt-1 text-xs leading-5 text-slate-600 sm:mt-2 sm:text-sm sm:leading-6">
+            {adsId
+              ? "This site uses the Google tag to measure clicks from its ads and, optionally, aggregate page usage. Until you accept, it sets no advertising or analytics cookies."
+              : "This site can use optional analytics to understand aggregate page usage. Analytics scripts are loaded only after you accept."}
+          </p>
+          <div className="mt-3 flex flex-wrap gap-3 sm:mt-4">
             <button
               type="button"
               className="rounded-md bg-teal-700 px-4 py-2 text-sm font-semibold text-white"
