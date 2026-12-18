@@ -215,7 +215,7 @@ Arquivos envolvidos:
 
 A Cloudflare compila e publica a cada push no `main`. Configuração no painel (Worker `rocketlangwebsite` → Settings → Build):
 
-- Build command: `npm run build`
+- Build command: `npm run build` (opcional: o `wrangler.jsonc` já roda esse build antes de cada deploy e prévia; pode deixar vazio para não compilar duas vezes)
 - Deploy command: `npx wrangler deploy`
 - Preview command (PRs e outros branches): `npx wrangler preview`, que exige o bloco `"previews": {}` no `wrangler.jsonc` (já incluído)
 - Branch de produção: `main`
@@ -235,9 +235,11 @@ Quando a campanha e a ação de conversão existirem, preencha `NEXT_PUBLIC_GOOG
 
 ```bash
 npm run build     # gera public/_headers e out/
-npm run preview   # build + wrangler dev em http://localhost:8787
-npm run deploy    # build + wrangler deploy (normalmente não é necessário: o deploy é automático)
+npm run preview   # wrangler dev em http://localhost:8787 (faz o build antes, pelo wrangler.jsonc)
+npm run deploy    # wrangler deploy (faz o build antes; normalmente não é necessário: o deploy é automático)
 ```
+
+O `build.command` do `wrangler.jsonc` roda `npm run build` antes de qualquer `wrangler deploy`, `wrangler preview` ou `wrangler dev`. Isso garante a pasta `out/` mesmo quando o painel não roda o comando de build, como acontece nas prévias de pull request.
 
 ## Checklist pré-aprovação
 

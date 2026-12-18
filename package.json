@@ -6,8 +6,8 @@
     "dev": "next dev",
     "prebuild": "node scripts/write-headers.mjs",
     "build": "next build",
-    "preview": "npm run build && wrangler dev",
-    "deploy": "npm run build && wrangler deploy",
+    "preview": "wrangler dev",
+    "deploy": "wrangler deploy",
     "lint": "eslint ."
   },
   "dependencies": {

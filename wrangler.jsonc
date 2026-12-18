@@ -6,6 +6,11 @@
   // Only answers byte-range requests for /videos/* (Safari needs 206 to play MP4).
   // Every other URL is served straight from ./out without running this script.
   "main": "worker/index.ts",
+  // Wrangler runs this before every deploy and preview, so out/ always exists even when the
+  // dashboard's build command does not run (it is skipped for pull request previews).
+  "build": {
+    "command": "npm run build"
+  },
   "assets": {
     "directory": "./out",
     // The only binding: lets the video Worker read files from ./out.
