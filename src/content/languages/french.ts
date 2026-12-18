@@ -61,4 +61,99 @@ export const frenchPage = buildLanguagePage({
       listPrice: "$449.85",
     },
   ],
+  media: {
+    // Sizes read from the files on 2026-12-18. Do not edit or recompress the files.
+    video: {
+      src: "/videos/rocket-french-tour.mp4",
+      poster: "/videos/rocket-french-tour-poster.jpg",
+      caption:
+        "A 30-second look inside Rocket French Level 1. Screens recorded from a member account, December 2026.",
+      width: 1280,
+      height: 720,
+      duration: "PT32S",
+      recordedAt: "2026-12-18",
+    },
+    levelsImage: {
+      src: "/screenshots/fr-01-levels.webp",
+      alt: "Rocket French course levels: beginner, intermediate and advanced",
+      width: 1040,
+      height: 772,
+    },
+    dashboardImage: {
+      src: "/screenshots/fr-02-dashboard.webp",
+      alt: "Rocket French Level 1 dashboard with modules and lesson types",
+      width: 1040,
+      height: 772,
+    },
+    features: [
+      {
+        title: "Audio lessons",
+        description:
+          "Podcast-style lessons of about 20 minutes, each built around one conversation, with the transcript under the player. They play on iOS, Android and desktop.",
+        image: {
+          src: "/screenshots/fr-03-audio-lesson.webp",
+          alt: "Rocket French audio lesson player with the transcript below",
+          width: 1040,
+          height: 772,
+        },
+      },
+      {
+        title: "Role Playing",
+        description:
+          "You pick one of the characters and say that person's lines yourself, choosing how much French and English you see as a prompt.",
+        image: {
+          src: "/screenshots/fr-04-role-playing.webp",
+          alt: "Rocket French Role Playing: choosing a character in the conversation",
+          width: 1040,
+          height: 772,
+        },
+      },
+      {
+        title: "Speak and get feedback",
+        description:
+          "Each line of the conversation has a record button. Voice recognition scores your pronunciation, starting with the first lesson.",
+        image: {
+          src: "/screenshots/fr-05-transcript-voice.webp",
+          alt: "Rocket French conversation transcript with record buttons for voice recognition",
+          width: 1040,
+          height: 772,
+        },
+      },
+      {
+        title: "Language & Culture lessons",
+        description:
+          "Grammar and pronunciation explained step by step in English. The provider aligns these lessons with CEFR levels A1 to B2.",
+        image: {
+          src: "/screenshots/fr-07-language-culture.webp",
+          alt: "Rocket French Language and Culture lesson on the alphabet and pronunciation",
+          width: 1040,
+          height: 772,
+        },
+      },
+      {
+        title: "Culture notes",
+        description:
+          "Lessons include tips on local etiquette, such as which greeting fits which situation in France.",
+        image: {
+          src: "/screenshots/fr-08-culture.webp",
+          alt: "Rocket French culture note about greetings in France",
+          width: 1040,
+          height: 772,
+        },
+      },
+      {
+        title: "Flashcards",
+        description:
+          "Flashcards drill the phrases from each lesson. After each card you rate it Easy, Good or Hard.",
+        image: {
+          src: "/screenshots/fr-06b-flashcard-back.webp",
+          alt: "Rocket French flashcard answer with Easy, Good and Hard buttons",
+          width: 1040,
+          height: 772,
+        },
+      },
+    ],
+  },
+  // Reserved for the site owner's own opinion. Leave empty: an empty string hides the section.
+  firstImpressions: "",
 });

@@ -2,6 +2,8 @@ import { appendSessionUtm } from "@/lib/utm";
 
 const UTM_STORAGE_KEY = "site_utm_params";
 const CAMPAIGN_STORAGE_KEY = "site_campaign_params";
+const PLACEMENT_STORAGE_KEY = "site_cta_placement";
+const SESSION_CHANGE_EVENT = "site-session-params-change";
 
 /** ClickBank accepts at most 24 letters and digits in a tracking ID. */
 const TID_MAX_LENGTH = 24;
@@ -16,9 +18,49 @@ export interface CampaignParams {
 export interface SessionParams {
   utm: Record<string, string>;
   campaign: CampaignParams;
+  /**
+   * Page block whose in-page button the visitor used before leaving, e.g. "features".
+   * Sent on the affiliate link as `ad`. Empty when none.
+   */
+  placement: string;
 }
 
-const emptySession: SessionParams = { utm: {}, campaign: { cc: "", cmp: "" } };
+const emptySession: SessionParams = { utm: {}, campaign: { cc: "", cmp: "" }, placement: "" };
+
+/** Kept in memory too, in case session storage is unavailable. */
+let memoryPlacement = "";
+
+export function sanitizePlacement(value: string) {
+  return value.replace(/[^a-zA-Z0-9-]/g, "").toLowerCase().slice(0, 32);
+}
+
+/**
+ * Records which page block sent the visitor on, e.g. "features" for the button after the
+ * feature cards. Affiliate links rendered on the page update to carry it as `ad=<placement>`.
+ */
+export function setCtaPlacement(placement: string) {
+  memoryPlacement = sanitizePlacement(placement);
+  try {
+    window.sessionStorage.setItem(PLACEMENT_STORAGE_KEY, memoryPlacement);
+  } catch {
+    // Storage unavailable: the in-memory value still applies on this page.
+  }
+  window.dispatchEvent(new Event(SESSION_CHANGE_EVENT));
+}
+
+/** Lets components re-read the session parameters when the placement changes. */
+export function subscribeToSessionParams(onChange: () => void) {
+  window.addEventListener(SESSION_CHANGE_EVENT, onChange);
+  return () => window.removeEventListener(SESSION_CHANGE_EVENT, onChange);
+}
+
+function readPlacement() {
+  try {
+    return sanitizePlacement(window.sessionStorage.getItem(PLACEMENT_STORAGE_KEY) || memoryPlacement);
+  } catch {
+    return memoryPlacement;
+  }
+}
 
 export function sanitizeCountry(value: string) {
   const letters = value.replace(/[^a-zA-Z]/g, "").toUpperCase();
@@ -73,6 +115,7 @@ export function readSessionParams(): SessionParams {
   return {
     utm,
     campaign: { cc: cc || sanitizeCountry(campaign.cc), cmp: cmp || sanitizeCampaign(campaign.cmp) },
+    placement: readPlacement(),
   };
 }
 
@@ -96,7 +139,10 @@ export function persistSessionParams() {
   }
 }
 
-/** Adds the session UTM parameters and the ClickBank tid to an affiliate link. */
+/**
+ * Adds the session UTM parameters, the ClickBank tid and, when set, the placement (`ad`) to
+ * an affiliate link.
+ */
 export function buildAffiliateHref(destination: string, session: SessionParams, tid: string) {
   if (!destination) {
     return "";
@@ -106,6 +152,9 @@ export function buildAffiliateHref(destination: string, session: SessionParams, 
     const url = new URL(appendSessionUtm(destination, session.utm));
     if (tid) {
       url.searchParams.set("tid", tid);
+    }
+    if (session.placement) {
+      url.searchParams.set("ad", session.placement);
     }
     return url.toString();
   } catch {

@@ -10,11 +10,14 @@ import {
   rocketConfig,
   type RocketCtaVariant,
 } from "@/config/rocket";
-import { buildAffiliateHref, buildTid, readSessionParams } from "@/lib/campaign";
+import {
+  buildAffiliateHref,
+  buildTid,
+  readSessionParams,
+  subscribeToSessionParams,
+} from "@/lib/campaign";
 import { CONSENT_STORAGE_KEY } from "@/lib/gtag";
 import type { CourseLanguage } from "@/types/content";
-
-const subscribeToNothing = () => () => {};
 
 export function RocketCta({
   variant,
@@ -33,9 +36,9 @@ export function RocketCta({
   const tidCode = language ? languageLinks[language].tidCode : "";
 
   // The server renders the plain link. In the browser the affiliate link also gets the session
-  // UTM parameters and the ClickBank tid (<language><country><campaign>).
+  // UTM parameters, the ClickBank tid (<language><country><campaign>) and the placement (ad).
   const finalHref = useSyncExternalStore(
-    subscribeToNothing,
+    subscribeToSessionParams,
     () => {
       if (!isAffiliateLink) {
         return href;
@@ -72,6 +75,7 @@ export function RocketCta({
       destination: finalHref,
       location,
       utm_params: readSessionParams().utm,
+      placement: readSessionParams().placement,
       clicked_at: new Date().toISOString(),
       affiliate_mode: rocketConfig.affiliateMode,
     });

@@ -61,4 +61,88 @@ export const spanishPage = buildLanguagePage({
       listPrice: "$449.85",
     },
   ],
+  media: {
+    // Sizes read from the files on 2026-12-18. Do not edit or recompress the files.
+    video: {
+      src: "/videos/rocket-spanish-tour.mp4",
+      poster: "/videos/rocket-spanish-tour-poster.jpg",
+      caption:
+        "A 30-second look inside Rocket Spanish Level 1. Screens recorded from a member account, December 2026.",
+      width: 1280,
+      height: 720,
+      duration: "PT28S",
+      recordedAt: "2026-12-18",
+    },
+    levelsImage: {
+      src: "/screenshots/es-01-levels.webp",
+      alt: "Rocket Spanish course levels: beginner, intermediate and advanced",
+      width: 1040,
+      height: 726,
+    },
+    dashboardImage: {
+      src: "/screenshots/es-02-dashboard.webp",
+      alt: "Rocket Spanish Level 1 dashboard with modules and lesson types",
+      width: 1040,
+      height: 726,
+    },
+    features: [
+      {
+        title: "Audio lessons",
+        description:
+          "Podcast-style lessons of about 20 minutes, each built around one conversation, with the transcript under the player. They play on iOS, Android and desktop.",
+        image: {
+          src: "/screenshots/es-03-audio-lesson.webp",
+          alt: "Rocket Spanish audio lesson player with the transcript below",
+          width: 1040,
+          height: 726,
+        },
+      },
+      {
+        title: "Role Playing",
+        description:
+          "You pick one of the characters and say that person's lines yourself, choosing how much Spanish and English you see as a prompt.",
+        image: {
+          src: "/screenshots/es-04-role-playing.webp",
+          alt: "Rocket Spanish Role Playing: choosing a character in the conversation",
+          width: 1040,
+          height: 726,
+        },
+      },
+      {
+        title: "Speak and get feedback",
+        description:
+          "Each line of the conversation has a record button. Voice recognition scores your pronunciation, starting with the first lesson.",
+        image: {
+          src: "/screenshots/es-05-transcript-voice.webp",
+          alt: "Rocket Spanish conversation transcript with record buttons for voice recognition",
+          width: 1040,
+          height: 726,
+        },
+      },
+      {
+        title: "Language & Culture lessons",
+        description:
+          "Grammar and pronunciation explained step by step in English. The provider aligns these lessons with CEFR levels A1 to B2.",
+        image: {
+          src: "/screenshots/es-06-language-culture.webp",
+          alt: "Rocket Spanish Language and Culture lesson on pronunciation",
+          width: 1040,
+          height: 726,
+        },
+      },
+      {
+        title: "Quizzes and review",
+        description:
+          "Short multiple-choice quizzes check what you just studied, with a brief explanation under the answer options.",
+        image: {
+          src: "/screenshots/es-07b-quiz-correct.webp",
+          alt: "Rocket Spanish quiz showing the correct answer and explanations",
+          width: 1040,
+          height: 726,
+        },
+      },
+    ],
+  },
+  // Reserved for the site owner's own opinion. Leave empty: an empty string hides the section.
+  firstImpressions: "",
 });

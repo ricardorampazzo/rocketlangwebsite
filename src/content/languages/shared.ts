@@ -5,6 +5,7 @@ import type {
   CoursePackage,
   FactualItem,
   LanguagePageContent,
+  LanguagePageMedia,
   LearningPath,
 } from "@/types/content";
 
@@ -40,6 +41,16 @@ export interface LanguagePageInput {
   rating: { score: string; reviewCount: string };
   /** Package figures from the official pages. Leave a field empty if not confirmed. */
   packages: Omit<CoursePackage, "sourceIds">[];
+  /**
+   * Video and screenshots from /public. Use the files' real pixel sizes. Feature card
+   * descriptions may only restate facts already verified on this page.
+   */
+  media: LanguagePageMedia;
+  /**
+   * Reserved for the site owner's own first impressions. Leave it empty: an empty string
+   * hides the section.
+   */
+  firstImpressions?: string;
 }
 
 const COURSE = "course";
@@ -117,25 +128,10 @@ export function buildLanguagePage(input: LanguagePageInput): LanguagePageContent
   const { languageName: lang, courseName: course, displayVerifiedAt: checked } = input;
   const links = languageLinks[input.language];
 
+  // Audio lessons, Role Playing, voice recognition and the Language & Culture lessons are
+  // covered by the screenshot cards in input.media.features. These are the facts that the
+  // screenshots do not show.
   const includedItems: FactualItem[] = [
-    {
-      title: "Podcast-style audio lessons",
-      description:
-        "The core of the course is a series of audio lessons of about 20 minutes each, in a podcast-like format. They play on iOS, Android and desktop.",
-      sourceIds: BOTH,
-    },
-    {
-      title: "Role-play and pronunciation scoring",
-      description:
-        "Role Playing exercises put you in one part of a conversation, and voice recognition scores your pronunciation. Both are available from the first lesson.",
-      sourceIds: BOTH,
-    },
-    {
-      title: "Grammar explained in English",
-      description:
-        "Language & Culture lessons explain how the grammar works, in English. The provider describes them as aligned with CEFR levels A1 to B2.",
-      sourceIds: BOTH,
-    },
     { ...input.voices, sourceIds: [COURSE] },
     {
       title: "A free trial without a card",
@@ -215,10 +211,20 @@ export function buildLanguagePage(input: LanguagePageInput): LanguagePageContent
       languageNote: input.languageNote,
       caveat: `No course can guarantee fluency or a timeline. How far you get depends on how often you study and how much you practice speaking. Many learners use a structured course as the backbone and add a tutor, a conversation partner or ${lang}-language shows and music along the way.`,
     },
+    media: input.media,
+    firstImpressions: input.firstImpressions ?? "",
+    organization: {
+      title: "How the Course Is Organized",
+      paragraphs: [
+        `${course} is split into three levels, and each level into modules. In the member area, Level 1 opens with an Intro Module that lets you try every lesson type, followed by numbered modules, a Survival Kit and a Benchmark Test.`,
+        "Each module groups Audio lessons and Language & Culture lessons. Every lesson comes with the same set of practice tools beside it: flashcards, listening, writing, speaking and a quiz.",
+      ],
+    },
     includes: {
       title: `What the ${course} Course Includes`,
-      introduction: `${course} is a structured, self-paced course from Rocket Languages. The details below come from the provider's official pages and were checked on ${checked}.`,
+      introduction: `${course} is a structured, self-paced course from Rocket Languages. The screenshots below were taken in a member account; the descriptions come from the provider's official pages, checked on ${checked}.`,
       items: includedItems,
+      screenshotCredit: "Screenshots: Rocket Languages member area, December 2026.",
       rating,
       ratingNote:
         "This rating is published by Rocket Languages. It was not collected or verified by this website.",

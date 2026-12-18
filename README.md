@@ -99,6 +99,21 @@ Para adicionar alemão:
 
 Um número não confirmado deve ficar como string vazia: a tabela mostra "See the official page" no lugar.
 
+### Vídeo e prints
+
+Os arquivos ficam em `public/videos` e `public/screenshots` e não devem ser editados, recomprimidos nem renomeados. Cada arquivo de idioma tem um bloco `media`:
+
+- `video`: `src`, `poster`, `caption`, largura, altura e `duration` (duração real do arquivo, em ISO 8601). Usado no `CourseTourVideo`, no `og:image` da página (o poster) e no JSON-LD `VideoObject`.
+- `levelsImage`: print dos níveis, ao lado da tabela de preços.
+- `dashboardImage`: print do painel, na seção "How the Course Is Organized".
+- `features`: cards de "What the course includes", na ordem em que aparecem. A descrição só pode repetir fatos já verificados.
+
+`width` e `height` são o tamanho real de cada arquivo. Ao trocar um print, leia o tamanho do arquivo novo; não estime.
+
+O vídeo toca sozinho, sem som e em loop, só enquanto está na tela. Com "reduzir movimento" ligado no sistema, ele não começa sozinho: aparece o poster com um botão de play. Os controles nativos aparecem depois do primeiro clique. Clicar num print abre a imagem ampliada num `<dialog>` (fecha com Esc, com o botão Close ou clicando fora).
+
+`firstImpressions` fica vazio por padrão e a seção não aparece. Quando preenchido (parágrafos separados por linha em branco), vira a seção "First Impressions From the Site Owner", com o aviso de que é opinião pessoal.
+
 O botão secundário do hero ("See Rocket ... Levels and Pricing") é uma âncora para a tabela de níveis e preços da própria página. Só o botão "Start the Free ... Lessons" sai do site, porque o link de afiliado leva ao cadastro do teste grátis.
 
 ## Adição de fontes
@@ -138,7 +153,7 @@ Com o modo afiliado ativo, todo link de afiliado sai com o parâmetro `tid`, que
 - país: parâmetro `cc` da URL de entrada, duas letras, sempre em maiúsculas;
 - campanha: parâmetro `cmp` da URL de entrada, sempre em minúsculas.
 
-Exemplo: o anúncio aponta para `/learn-spanish?cc=CA&cmp=best` e o botão sai com `tid=esCAbest`. Sem `cc` e `cmp`, o `tid` é só `es`. Os dois parâmetros ficam no `sessionStorage` junto com os UTMs, então continuam valendo se a pessoa navegar para outra página antes de clicar. Se o link configurado já tiver um `tid`, ele é substituído.
+Exemplo: o anúncio aponta para `/learn-spanish?cc=CA&cmp=best` e o botão sai com `tid=esCAbest`. O botão "See Rocket ... Levels and Pricing" que fica depois dos cards rola até a tabela de preços e grava `features` na sessão; a partir daí os links de afiliado da página saem também com `ad=features`. O `ad` aparece no evento do Google Analytics, mas não nos relatórios da ClickBank, que mostram só o `tid`. Sem `cc` e `cmp`, o `tid` é só `es`. Os dois parâmetros ficam no `sessionStorage` junto com os UTMs, então continuam valendo se a pessoa navegar para outra página antes de clicar. Se o link configurado já tiver um `tid`, ele é substituído.
 
 ## Ativação do modo afiliado
 

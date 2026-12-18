@@ -1,7 +1,10 @@
 import { Breadcrumbs } from "@/components/Breadcrumbs";
+import { CourseTourVideo } from "@/components/CourseTourVideo";
 import { Faq } from "@/components/Faq";
+import { FeatureShowcase, ZoomableScreenshot } from "@/components/FeatureShowcase";
 import { AffiliateDisclosureNotice, CtaDisclosure } from "@/components/Notice";
 import { OfficialFactCard } from "@/components/OfficialFactCard";
+import { PricingJumpLink } from "@/components/PricingJumpLink";
 import { RocketCta } from "@/components/RocketCta";
 import { Section } from "@/components/Section";
 import { SourceList } from "@/components/SourceList";
@@ -146,9 +149,23 @@ export function LanguageLandingPage({ content }: { content: LanguagePageContent 
           })),
         }}
       />
+      <StructuredData
+        data={{
+          "@context": "https://schema.org",
+          "@type": "VideoObject",
+          name: `${content.courseName} course tour`,
+          description: content.media.video.caption,
+          thumbnailUrl: [absoluteUrl(content.media.video.poster)],
+          contentUrl: absoluteUrl(content.media.video.src),
+          uploadDate: content.media.video.recordedAt,
+          duration: content.media.video.duration,
+          width: content.media.video.width,
+          height: content.media.video.height,
+        }}
+      />
       <Breadcrumbs current={content.navLabel} />
       <article>
-        <section className="px-4 pb-14 pt-6 sm:px-6 sm:pt-8 lg:px-8">
+        <section className="px-4 pb-8 pt-6 sm:px-6 sm:pt-8 lg:px-8">
           <div className="mx-auto max-w-7xl">
             <div className="max-w-3xl">
               <p className="text-sm font-semibold uppercase tracking-[0.18em] text-teal-700">
@@ -181,6 +198,19 @@ export function LanguageLandingPage({ content }: { content: LanguagePageContent 
                 <CtaDisclosure />
               </div>
             </div>
+          </div>
+        </section>
+
+        <section aria-label={`${content.courseName} course tour video`} className="px-4 pb-14 sm:px-6 lg:px-8">
+          <div className="mx-auto max-w-7xl">
+            <CourseTourVideo
+              src={content.media.video.src}
+              poster={content.media.video.poster}
+              caption={content.media.video.caption}
+              width={content.media.video.width}
+              height={content.media.video.height}
+              label={`${content.courseName} course tour`}
+            />
           </div>
         </section>
 
@@ -231,11 +261,44 @@ export function LanguageLandingPage({ content }: { content: LanguagePageContent 
           </div>
         </Section>
 
-        <Section title={content.includes.title} tone="white">
+        <Section title={content.organization.title} tone="white">
+          <div className="grid gap-8 lg:grid-cols-[0.8fr_1fr] lg:items-center">
+            <div className="grid max-w-3xl gap-4 text-sm leading-6 text-slate-700">
+              {content.organization.paragraphs.map((paragraph) => (
+                <p key={paragraph}>{paragraph}</p>
+              ))}
+            </div>
+            <figure>
+              <ZoomableScreenshot
+                image={content.media.dashboardImage}
+                sizes="(min-width: 1024px) 55vw, 100vw"
+                className="rounded-lg border border-slate-200 shadow-sm"
+              />
+              <figcaption className="mt-2 text-xs leading-5 text-slate-500">
+                {content.includes.screenshotCredit}
+              </figcaption>
+            </figure>
+          </div>
+        </Section>
+
+        <Section title={content.includes.title} tone="light">
           <p className="max-w-3xl text-sm leading-6 text-slate-700">
             {content.includes.introduction}
           </p>
-          <div className="mt-6 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+          <div className="mt-6">
+            <FeatureShowcase
+              features={content.media.features}
+              credit={content.includes.screenshotCredit}
+            />
+          </div>
+          <div className="mt-8">
+            <PricingJumpLink
+              href={`#${PRICING_SECTION_ID}`}
+              label={content.hero.secondaryCta}
+              placement="features"
+            />
+          </div>
+          <div className="mt-10 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
             {content.includes.items.map((item) => (
               <OfficialFactCard key={item.title} {...item} />
             ))}
@@ -250,10 +313,22 @@ export function LanguageLandingPage({ content }: { content: LanguagePageContent 
           ) : null}
         </Section>
 
-        <Section id={PRICING_SECTION_ID} title={content.pricing.title} tone="light">
-          <p className="max-w-3xl text-sm leading-6 text-slate-700">
-            {content.pricing.introduction}
-          </p>
+        <Section id={PRICING_SECTION_ID} title={content.pricing.title} tone="mint">
+          <div className="grid gap-6 lg:grid-cols-[1fr_minmax(0,460px)] lg:items-start">
+            <p className="max-w-3xl text-sm leading-6 text-slate-700">
+              {content.pricing.introduction}
+            </p>
+            <figure className="w-full max-w-[520px] lg:max-w-none">
+              <ZoomableScreenshot
+                image={content.media.levelsImage}
+                sizes="(min-width: 1024px) 460px, (min-width: 560px) 520px, 100vw"
+                className="rounded-lg border border-slate-200 shadow-sm"
+              />
+              <figcaption className="mt-2 text-xs leading-5 text-slate-500">
+                {content.includes.screenshotCredit}
+              </figcaption>
+            </figure>
+          </div>
           <div className="mt-6">
             <PackageTable packages={content.pricing.packages} caption={content.pricing.title} />
           </div>
@@ -277,6 +352,24 @@ export function LanguageLandingPage({ content }: { content: LanguagePageContent 
             <CtaDisclosure />
           </div>
         </Section>
+
+        {content.firstImpressions.trim() ? (
+          <Section title="First Impressions From the Site Owner" tone="light">
+            <div className="grid max-w-3xl gap-4 text-sm leading-6 text-slate-700">
+              {content.firstImpressions
+                .split(/\n\s*\n/)
+                .map((paragraph) => paragraph.trim())
+                .filter(Boolean)
+                .map((paragraph) => (
+                  <p key={paragraph}>{paragraph}</p>
+                ))}
+            </div>
+            <p className="mt-4 max-w-3xl text-xs leading-5 text-slate-500">
+              This is the personal opinion of the person who runs this website, based on using the
+              course. It is not a statement from Rocket Languages.
+            </p>
+          </Section>
+        ) : null}
 
         <Section title={content.fit.title} tone="white">
           <div className="grid gap-4 md:grid-cols-2">

@@ -43,6 +43,8 @@ const csp = [
   // googleads.g.doubleclick.net, www.google.com, pagead2.googlesyndication.com).
   "img-src 'self' data: https:",
   "font-src 'self' data:",
+  // Course tour videos are served from /public/videos.
+  "media-src 'self'",
   `connect-src 'self' ${[...analyticsHosts, ...adsConnectHosts].join(" ")}`,
   `frame-src ${adsFrameHosts.join(" ")}`,
   "frame-ancestors 'none'",
