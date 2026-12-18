@@ -13,5 +13,8 @@
     "not_found_handling": "404-page",
     "html_handling": "auto-trailing-slash",
     "run_worker_first": ["/videos/*"]
-  }
+  },
+  // Required by the dashboard's preview command (`npx wrangler preview`), which builds a
+  // Preview for every pull request. Empty: previews reuse the settings above.
+  "previews": {}
 }

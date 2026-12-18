@@ -217,6 +217,7 @@ A Cloudflare compila e publica a cada push no `main`. Configuração no painel (
 
 - Build command: `npm run build`
 - Deploy command: `npx wrangler deploy`
+- Preview command (PRs e outros branches): `npx wrangler preview`, que exige o bloco `"previews": {}` no `wrangler.jsonc` (já incluído)
 - Branch de produção: `main`
 - Root directory: vazio (raiz do repositório)
 
