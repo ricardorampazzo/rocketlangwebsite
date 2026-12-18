@@ -3,6 +3,9 @@ import { allNavItems, legalNavItems } from "@/config/site";
 import { languagePages } from "@/content/languages";
 import { absoluteUrl } from "@/lib/metadata";
 
+// Generated once at build time: required by the static export (output: "export").
+export const dynamic = "force-static";
+
 export default function sitemap(): MetadataRoute.Sitemap {
   const routes = Array.from(
     new Set([

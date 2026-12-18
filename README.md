@@ -9,7 +9,8 @@ Site editorial independente em inglês sobre métodos, cursos e plataformas de a
 - Tailwind CSS
 - Server Components por padrão
 - Componentes client somente para menu mobile, consentimento, contato via mailto e rastreamento opcional
-- Pré-renderização estática automática das páginas informativas pelo Next.js
+- Export estático do Next.js (`output: "export"`): todas as páginas viram HTML em `out/`
+- Hospedagem: Cloudflare Workers (Static Assets), sem servidor e sem OpenNext
 
 ## Instalação
 
@@ -28,11 +29,15 @@ npm run dev
 ```bash
 npm run lint
 npm run build
+npm run preview
 ```
+
+`npm run build` gera `public/_headers` e depois o site estático em `out/`. `npm run preview` faz o build e serve `out/` com o `wrangler dev`, do mesmo jeito que a Cloudflare serve em produção (cabeçalhos, 404 e URLs sem `.html`).
 
 ## Variáveis de ambiente
 
-Copie `.env.example` para `.env.local` e preencha apenas o que estiver confirmado.
+- `.env.production` (versionado): valores de produção, usados por todo `next build`, inclusive o da Cloudflare. Todas as variáveis são `NEXT_PUBLIC_*`, ficam embutidas nas páginas e são visíveis no código-fonte; nunca coloque segredo nesse arquivo.
+- `.env.local` (não versionado): sobrepõe o `.env.production` na sua máquina. Para desenvolvimento, copie `.env.example` para `.env.local` e preencha só o que estiver confirmado.
 
 ```env
 NEXT_PUBLIC_SITE_NAME="Language Learning Guide"
@@ -52,11 +57,7 @@ NEXT_PUBLIC_GOOGLE_ADS_ID=""
 NEXT_PUBLIC_GOOGLE_ADS_CTA_LABEL=""
 ```
 
-O modo inicial deve permanecer:
-
-```env
-NEXT_PUBLIC_AFFILIATE_MODE=false
-```
+Em desenvolvimento, sem `.env.local`, o modo afiliado fica desligado (`NEXT_PUBLIC_AFFILIATE_MODE=false`). Em produção ele está ligado no `.env.production`.
 
 ## Estrutura
 
@@ -145,7 +146,7 @@ Não altere páginas manualmente para trocar o destino dos CTAs.
 
 `getRocketUrl(variant, language?)` escolhe o destino: link do idioma, senão o genérico, senão a página oficial. O CTA da política de reembolso sempre abre a política oficial, nunca o link de afiliado.
 
-## Tracking ID da ClickBank (`tid`)
+## Rastreio da ClickBank (`tid` e parâmetros de afiliado)
 
 Com o modo afiliado ativo, todo link de afiliado sai com o parâmetro `tid`, que aparece nos relatórios de vendas da ClickBank. O formato é `<idioma><país><campanha>`, só letras e números, no máximo 24 caracteres:
 
@@ -153,7 +154,19 @@ Com o modo afiliado ativo, todo link de afiliado sai com o parâmetro `tid`, que
 - país: parâmetro `cc` da URL de entrada, duas letras, sempre em maiúsculas;
 - campanha: parâmetro `cmp` da URL de entrada, sempre em minúsculas.
 
-Exemplo: o anúncio aponta para `/learn-spanish?cc=CA&cmp=best` e o botão sai com `tid=esCAbest`. O botão "See Rocket ... Levels and Pricing" que fica depois dos cards rola até a tabela de preços e grava `features` na sessão; a partir daí os links de afiliado da página saem também com `ad=features`. O `ad` aparece no evento do Google Analytics, mas não nos relatórios da ClickBank, que mostram só o `tid`. Sem `cc` e `cmp`, o `tid` é só `es`. Os dois parâmetros ficam no `sessionStorage` junto com os UTMs, então continuam valendo se a pessoa navegar para outra página antes de clicar. Se o link configurado já tiver um `tid`, ele é substituído.
+Exemplo: o anúncio aponta para `/learn-spanish?cc=CA&cmp=best` e o botão sai com `tid=esCAbest`. Sem `cc` e `cmp`, o `tid` é só `es`.
+
+Além do `tid`, o link leva os parâmetros de afiliado da ClickBank ([Affiliate Tracking Parameters](https://support.clickbank.com/en/articles/10535262-affiliate-tracking-parameters)), que aparecem nos relatórios Sales Analytics e Transaction Detail. Cada um só vai quando tem valor:
+
+| Parâmetro | De onde vem |
+|---|---|
+| `traffic_source` | `utm_source` da URL de entrada; sem ele, `googleAds` quando a visita veio com um ID de clique do Google |
+| `campaign` | `cmp` da URL de entrada; sem ele, `utm_campaign` |
+| `creative` | `utm_content` |
+| `ad` | posição na página: `features` depois que a pessoa usa o botão "See Rocket ... Levels and Pricing" abaixo dos cards |
+| `extclid` | ID de clique do Google Ads (`gclid`, ou `gbraid` / `wbraid`), que o Google adiciona sozinho com a marcação automática |
+
+Os valores são limpos para os caracteres que a ClickBank aceita (letras, números, espaço, `_`, `-`, `+`) e cortados no tamanho máximo de cada parâmetro. Os dois parâmetros ficam no `sessionStorage` junto com os UTMs, então continuam valendo se a pessoa navegar para outra página antes de clicar. Se o link configurado já tiver um `tid`, ele é substituído.
 
 ## Ativação do modo afiliado
 
@@ -184,15 +197,45 @@ Com o ID preenchido, o `gtag.js` carrega em todas as páginas já na entrada, co
 
 O clique em qualquer `RocketCta` dispara `gtag('event', 'conversion', { send_to: '<ADS_ID>/<LABEL>' })`, com ou sem aceite. A única exceção é o CTA da política de reembolso, que não é um clique de oferta. Sem o rótulo configurado, a tag carrega mas nenhuma conversão é enviada.
 
-Os hosts do Google Ads estão liberados na Content-Security-Policy em `next.config.ts`.
+Os hosts do Google Ads estão liberados na Content-Security-Policy em `security-headers.mjs`.
 
-## Deploy na Vercel
+## Deploy na Cloudflare
 
-1. Configure as variáveis no painel da Vercel.
-2. Confirme que `NEXT_PUBLIC_AFFILIATE_MODE=false` antes da avaliação.
-3. Rode `npm run lint` e `npm run build`.
-4. Publique com HTTPS.
-5. Teste as rotas principais e políticas.
+O site é publicado como conteúdo estático no Cloudflare Workers (Static Assets), no plano grátis. Não há código de servidor nem bindings além de `assets`.
+
+Arquivos envolvidos:
+
+- `wrangler.jsonc`: Worker `rocketlangwebsite`, servindo `./out`. `not_found_handling: "404-page"` devolve `out/404.html` com status 404; `html_handling: "auto-trailing-slash"` serve `/learn-spanish` a partir de `learn-spanish.html`.
+- `security-headers.mjs`: fonte única dos cabeçalhos (CSP, segurança e cache). O `prebuild` (`scripts/write-headers.mjs`) gera `public/_headers` a partir dele; não edite o `_headers` à mão.
+- `.env.production`: variáveis embutidas no build.
+- `.node-version`: Node 22, a versão usada no build da Cloudflare.
+
+### Publicação automática (Workers Builds)
+
+A Cloudflare compila e publica a cada push no `main`. Configuração no painel (Worker `rocketlangwebsite` → Settings → Build):
+
+- Build command: `npm run build`
+- Deploy command: `npx wrangler deploy`
+- Branch de produção: `main`
+- Root directory: vazio (raiz do repositório)
+
+O nome do Worker no painel tem que ser igual ao `name` do `wrangler.jsonc`, senão o build falha.
+
+### Domínio
+
+Em Settings → Domains & Routes → Add → Custom Domain, adicione `languagecourseguide.com` e, se quiser que o `www` também funcione, `www.languagecourseguide.com`. A Cloudflare cria o DNS e o certificado. Um registro CNAME já existente no mesmo nome impede a criação; apague-o antes.
+
+### Google Ads
+
+Quando a campanha e a ação de conversão existirem, preencha `NEXT_PUBLIC_GOOGLE_ADS_ID` e `NEXT_PUBLIC_GOOGLE_ADS_CTA_LABEL` no `.env.production`, faça commit e push no `main`. A Cloudflare refaz o build com o ID embutido.
+
+### Comandos locais
+
+```bash
+npm run build     # gera public/_headers e out/
+npm run preview   # build + wrangler dev em http://localhost:8787
+npm run deploy    # build + wrangler deploy (normalmente não é necessário: o deploy é automático)
+```
 
 ## Checklist pré-aprovação
 
@@ -220,7 +263,7 @@ Os hosts do Google Ads estão liberados na Content-Security-Policy em `next.conf
 - Testar `rel="sponsored nofollow noopener"`.
 - Testar link externo.
 - Preencher os links de afiliado por idioma e conferir o `tid` no botão (`?cc=CA&cmp=test`).
-- Configurar `NEXT_PUBLIC_GOOGLE_ADS_ID` e `NEXT_PUBLIC_GOOGLE_ADS_CTA_LABEL` e conferir a conversão no Google Tag Assistant.
+- Configurar `NEXT_PUBLIC_GOOGLE_ADS_ID` e `NEXT_PUBLIC_GOOGLE_ADS_CTA_LABEL` no `.env.production` e conferir a conversão no Google Tag Assistant.
 - Confirmar regras de Google Ads.
 - Confirmar brand bidding.
 - Confirmar países autorizados.
