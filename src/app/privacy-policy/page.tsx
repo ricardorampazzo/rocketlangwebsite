@@ -76,12 +76,15 @@ export default function PrivacyPolicyPage() {
       <Section title="Campaign Parameters and Affiliate Links" tone="white">
         <p className="max-w-3xl text-sm leading-6 text-slate-700">
           If you arrive from an advertisement, the page address may contain campaign parameters:
-          UTM parameters, a two-letter country code and a short campaign label. The website keeps
-          them in your browser&apos;s session storage until you close the tab. When affiliate
-          links are active, a short tracking code built from the page language, that country code
-          and that campaign label is added to the outbound link, so a later sale can be matched
-          to a campaign. The code does not contain your name, email address or any other personal
-          identifier.
+          UTM parameters, a two-letter country code, a short campaign label and the click ID that
+          Google Ads adds to ad clicks. The website keeps them in your browser&apos;s session
+          storage until you close the tab. When affiliate links are active, they are added to the
+          outbound link to ClickBank, the platform that processes Rocket Languages affiliate
+          sales: a short tracking code built from the page language, country and campaign; the
+          traffic source, campaign and ad content; the page section you used before leaving; and
+          the Google Ads click ID. This lets a later sale be matched to the ad and campaign that
+          led to it. None of these values contains your name, email address or other contact
+          details.
         </p>
       </Section>
       <Section title="External Links" tone="mint">

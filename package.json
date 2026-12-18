@@ -4,7 +4,10 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
+    "prebuild": "node scripts/write-headers.mjs",
     "build": "next build",
+    "preview": "wrangler dev",
+    "deploy": "wrangler deploy",
     "lint": "eslint ."
   },
   "dependencies": {
@@ -21,6 +24,7 @@
     "eslint": "^9.32.0",
     "eslint-config-next": "^15.4.5",
     "tailwindcss": "^4.1.11",
-    "typescript": "^5.8.3"
+    "typescript": "^5.8.3",
+    "wrangler": "^4.172.1"
   }
 }
