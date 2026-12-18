@@ -205,8 +205,8 @@ O site é publicado como conteúdo estático no Cloudflare Workers (Static Asset
 
 Arquivos envolvidos:
 
-- `wrangler.jsonc`: Worker `rocketlangwebsite`, servindo `./out`. `run_worker_first: ["/videos/*"]` manda só os vídeos para `worker/index.ts`; todo o resto é servido direto como arquivo estático, sem rodar código.
-- `worker/index.ts`: responde pedidos de intervalo de bytes (`Range`) dos vídeos com `206 Partial Content`. O Static Assets sempre devolve o arquivo inteiro com 200, e o Safari (inclusive qualquer navegador no iPhone) não toca MP4 sem 206. Como o `_headers` não vale para respostas geradas por Worker, ele aplica os mesmos cabeçalhos de `security-headers.mjs`. Só as requisições de `/videos/*` contam no limite de requisições de Worker do plano grátis. `not_found_handling: "404-page"` devolve `out/404.html` com status 404; `html_handling: "auto-trailing-slash"` serve `/learn-spanish` a partir de `learn-spanish.html`.
+- `wrangler.jsonc`: Worker `rocketlangwebsite`, servindo `./out`. `run_worker_first: ["/videos/*"]` manda só os vídeos para `worker/index.ts`; todo o resto é servido direto como arquivo estático, sem rodar código. `not_found_handling: "404-page"` devolve `out/404.html` com status 404; `html_handling: "auto-trailing-slash"` serve `/learn-spanish` a partir de `learn-spanish.html`.
+- `worker/index.ts`: responde pedidos de intervalo de bytes (`Range`) dos vídeos com `206 Partial Content`. O Static Assets sempre devolve o arquivo inteiro com 200, e o Safari (inclusive qualquer navegador no iPhone) não toca MP4 sem 206. Como o `_headers` não vale para respostas geradas por Worker, ele aplica os mesmos cabeçalhos de `security-headers.mjs`. Só as requisições de `/videos/*` contam no limite de requisições de Worker do plano grátis.
 - `security-headers.mjs`: fonte única dos cabeçalhos (CSP, segurança e cache). O `prebuild` (`scripts/write-headers.mjs`) gera `public/_headers` a partir dele; não edite o `_headers` à mão.
 - `.env.production`: variáveis embutidas no build.
 - `.node-version`: Node 22, a versão usada no build da Cloudflare.
