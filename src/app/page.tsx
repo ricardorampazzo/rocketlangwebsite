@@ -2,13 +2,11 @@ import Image from "next/image";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { Faq } from "@/components/Faq";
-import { IndependentNotice } from "@/components/Notice";
-import { OfficialFactCard } from "@/components/OfficialFactCard";
+import { CtaDisclosure, IndependenceNotice } from "@/components/Notice";
 import { RocketCta } from "@/components/RocketCta";
 import { Section } from "@/components/Section";
 import { StructuredData } from "@/components/StructuredData";
 import { homeContent } from "@/content/home";
-import { rocketLanguagesContent } from "@/content/rocket-languages";
 import { siteConfig } from "@/config/site";
 import { absoluteUrl, metadataFor } from "@/lib/metadata";
 
@@ -38,166 +36,135 @@ export default function HomePage() {
           })),
         }}
       />
-      <section className="relative overflow-hidden bg-white">
-        <div className="absolute inset-0">
-          <Image
-            src="/language-learning-hero.png"
-            alt="Abstract study materials and conversation shapes representing online language learning"
-            fill
-            priority
-            sizes="100vw"
-            className="object-cover object-center"
-          />
-          <div className="absolute inset-0 bg-gradient-to-r from-[#fbfaf7] via-[#fbfaf7]/92 to-[#fbfaf7]/30" />
-        </div>
-        <div className="relative mx-auto grid min-h-[650px] max-w-7xl items-center px-4 py-20 sm:px-6 lg:px-8">
+
+      {/* Text-only hero: no heavy image above the fold. */}
+      <section className="px-4 pb-10 pt-10 sm:px-6 sm:pt-16 lg:px-8">
+        <div className="mx-auto max-w-7xl">
           <div className="max-w-3xl">
             <p className="text-sm font-semibold uppercase tracking-[0.18em] text-teal-700">
               {homeContent.hero.eyebrow}
             </p>
-            <h1 className="mt-5 text-4xl font-semibold tracking-normal text-slate-950 sm:text-6xl">
+            <h1 className="mt-4 text-4xl font-semibold tracking-normal text-slate-950 sm:text-6xl">
               {homeContent.hero.title}
             </h1>
-            <p className="mt-6 max-w-2xl text-lg leading-8 text-slate-700">
+            <p className="mt-5 text-base leading-7 text-slate-700 sm:text-lg sm:leading-8">
               {homeContent.hero.description}
             </p>
-            <p className="mt-4 max-w-2xl text-sm leading-6 text-slate-600">
-              {homeContent.hero.microcopy}
-            </p>
-            <div className="mt-8 flex flex-wrap gap-3">
-              <RocketCta
-                variant="free-trial"
-                label={homeContent.hero.primaryCta}
-                location="home hero primary"
-              />
-              <Link
-                href="/rocket-languages-overview"
-                className="inline-flex min-h-12 items-center justify-center rounded-md border border-slate-300 bg-white px-5 py-3 text-sm font-semibold text-slate-900 hover:bg-slate-50"
-              >
-                {homeContent.hero.secondaryCta}
-              </Link>
-            </div>
           </div>
         </div>
       </section>
 
-      <section className="px-4 py-8 sm:px-6 lg:px-8">
+      <section aria-labelledby="choose-language" className="px-4 pb-16 sm:px-6 lg:px-8">
         <div className="mx-auto max-w-7xl">
-          <IndependentNotice />
+          <h2 id="choose-language" className="text-2xl font-semibold text-slate-950 sm:text-3xl">
+            {homeContent.languagesTitle}
+          </h2>
+          <div className="mt-6 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+            {homeContent.languages.map((language, index) => (
+              <Link
+                key={language.href}
+                href={language.href}
+                className="group flex flex-col overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm transition-shadow hover:shadow-md"
+              >
+                <Image
+                  src={language.image.src}
+                  alt={language.image.alt}
+                  width={language.image.width}
+                  height={language.image.height}
+                  sizes="(min-width: 1024px) 33vw, (min-width: 768px) 50vw, 100vw"
+                  // The first card is usually on screen right away; the rest can wait.
+                  loading={index === 0 ? "eager" : "lazy"}
+                  className="block h-auto w-full border-b border-slate-200"
+                />
+                <div className="flex flex-1 flex-col p-5">
+                  <h3 className="text-2xl font-semibold text-slate-950 group-hover:text-teal-800">
+                    {language.title}
+                  </h3>
+                  <p className="mt-2 text-sm leading-6 text-slate-600">{language.description}</p>
+                  {language.priceNote ? (
+                    <p className="mt-3 text-xs font-medium text-slate-500">{language.priceNote}</p>
+                  ) : null}
+                  <span className="mt-4 text-sm font-semibold text-teal-800 underline underline-offset-2">
+                    Read the {language.name} guide
+                  </span>
+                </div>
+              </Link>
+            ))}
+            {homeContent.comingSoon.map((language) => (
+              <div
+                key={language.name}
+                className="flex flex-col justify-center rounded-xl border border-dashed border-slate-300 bg-slate-50 p-6"
+              >
+                <p className="text-xs font-semibold uppercase tracking-[0.16em] text-slate-500">
+                  Coming soon
+                </p>
+                <h3 className="mt-2 text-2xl font-semibold text-slate-700">{language.name}</h3>
+                <p className="mt-2 text-sm leading-6 text-slate-600">{language.note}</p>
+              </div>
+            ))}
+          </div>
         </div>
       </section>
 
-      <Section title={homeContent.trustFactsTitle} tone="white">
-        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
-          {homeContent.trustFacts.map((fact) => (
-            <OfficialFactCard key={fact.title} {...fact} />
-          ))}
-        </div>
-        <p className="mt-6 rounded-lg border border-slate-200 bg-slate-50 p-4 text-sm leading-6 text-slate-700">
-          {homeContent.trustFactsNote}
+      <Section title={homeContent.methods.title} tone="white">
+        <p className="max-w-3xl text-sm leading-6 text-slate-700">
+          {homeContent.methods.introduction}
         </p>
-      </Section>
-
-      <Section title={rocketLanguagesContent.quickSummary.heading} tone="mint">
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
-          {rocketLanguagesContent.quickSummary.rows.map((row) => (
-            <article key={row.label} className="rounded-lg bg-white p-4">
-              <h3 className="text-xs font-semibold uppercase tracking-[0.14em] text-slate-500">
-                {row.label}
-              </h3>
-              <p className="mt-2 text-sm font-semibold text-slate-950">{row.value}</p>
+        <div className="mt-6 grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+          {homeContent.methods.items.map((method) => (
+            <article key={method.title} className="rounded-lg border border-slate-200 bg-white p-5">
+              <h3 className="text-lg font-semibold text-slate-950">{method.title}</h3>
+              <p className="mt-2 text-sm leading-6 text-slate-600">{method.summary}</p>
+              {method.bestFor ? (
+                <p className="mt-3 text-sm leading-6 text-slate-700">
+                  <span className="font-semibold text-slate-950">Best for: </span>
+                  {method.bestFor}
+                </p>
+              ) : null}
             </article>
           ))}
         </div>
         <p className="mt-6 text-sm leading-6 text-slate-700">
-          {rocketLanguagesContent.quickSummary.footer}
+          Full comparison:{" "}
+          {homeContent.languages.map((language, index) => (
+            <span key={language.href}>
+              {index > 0 ? " · " : null}
+              <Link href={language.href} className="font-semibold text-teal-800 underline underline-offset-2">
+                {language.title}
+              </Link>
+            </span>
+          ))}
         </p>
+        <p className="mt-2 text-xs leading-5 text-slate-500">{homeContent.methods.note}</p>
       </Section>
 
-      {rocketLanguagesContent.sections.slice(0, 7).map((section, index) => (
-        <Section key={section.id} title={section.title} tone={index % 2 === 0 ? "white" : "light"}>
-          {section.introduction ? (
-            <p className="max-w-3xl text-sm leading-6 text-slate-700">{section.introduction}</p>
-          ) : null}
-          {section.paragraphs ? (
-            <div className="grid max-w-4xl gap-4 text-sm leading-6 text-slate-700">
-              {section.paragraphs.map((paragraph) => (
-                <p key={paragraph}>{paragraph}</p>
-              ))}
+      <Section title={homeContent.rocket.title} tone="mint">
+        <p className="max-w-3xl text-sm leading-6 text-slate-700">{homeContent.rocket.paragraph}</p>
+        <dl className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+          {homeContent.rocket.facts.map((row) => (
+            <div key={row.label} className="rounded-lg bg-white p-4">
+              <dt className="text-xs font-semibold uppercase tracking-[0.14em] text-slate-500">
+                {row.label}
+              </dt>
+              <dd className="mt-2 text-sm font-semibold text-slate-950">{row.value}</dd>
             </div>
-          ) : null}
-          {section.items ? (
-            <div className="mt-6 grid gap-4 md:grid-cols-2">
-              {section.items.map((item) => (
-                <OfficialFactCard key={item.title} {...item} />
-              ))}
-            </div>
-          ) : null}
-          {section.note ? (
-            <p className="mt-5 rounded-lg border border-slate-200 bg-slate-50 p-4 text-sm leading-6 text-slate-700">
-              {section.note}
-            </p>
-          ) : null}
-          {section.cta ? (
-            <div className="mt-6">
-              <RocketCta
-                variant={section.cta.variant}
-                label={section.cta.label}
-                location={`home ${section.id}`}
-              />
-            </div>
-          ) : null}
-        </Section>
-      ))}
-
-      <Section title={rocketLanguagesContent.languages.title} tone="mint">
-        <p className="max-w-3xl text-sm leading-6 text-slate-700">
-          {rocketLanguagesContent.languages.introduction}
-        </p>
-        <div className="mt-6 grid gap-4 md:grid-cols-2">
-          <div className="rounded-lg bg-white p-6">
-            <h3 className="text-lg font-semibold text-slate-950">Three-level courses</h3>
-            <ul className="mt-4 grid gap-2 text-sm leading-6 text-slate-700">
-              {rocketLanguagesContent.languages.threeLevelCourses.map((language) => (
-                <li key={language}>{language}</li>
-              ))}
-            </ul>
-          </div>
-          <div className="rounded-lg bg-white p-6">
-            <h3 className="text-lg font-semibold text-slate-950">Level 1 courses</h3>
-            <ul className="mt-4 grid gap-2 text-sm leading-6 text-slate-700">
-              {rocketLanguagesContent.languages.levelOneCourses.map((language) => (
-                <li key={language}>{language}</li>
-              ))}
-            </ul>
-          </div>
+          ))}
+        </dl>
+        <p className="mt-4 text-xs leading-5 text-slate-600">{homeContent.rocket.factsNote}</p>
+        <div className="mt-6 flex flex-wrap items-center gap-4">
+          <RocketCta variant="free-trial" label={homeContent.rocket.cta} location="home rocket" />
+          <Link
+            href={homeContent.rocket.overviewLink.href}
+            className="text-sm font-semibold text-teal-800 underline underline-offset-2"
+          >
+            {homeContent.rocket.overviewLink.label}
+          </Link>
         </div>
-        <p className="mt-5 rounded-lg bg-white p-4 text-sm leading-6 text-slate-700">
-          {rocketLanguagesContent.languages.note}
-        </p>
-      </Section>
-
-      <Section title={rocketLanguagesContent.suitability.title} tone="white">
-        <p className="max-w-3xl text-sm leading-6 text-slate-700">
-          {rocketLanguagesContent.suitability.intro}
-        </p>
-        <ul className="mt-6 grid gap-3 md:grid-cols-2">
-          {rocketLanguagesContent.suitability.items.map((item) => (
-            <li key={item} className="rounded-lg border border-slate-200 bg-white p-4 text-sm text-slate-800">
-              {item}
-            </li>
-          ))}
-        </ul>
-        <p className="mt-5 text-sm leading-6 text-slate-700">
-          {rocketLanguagesContent.suitability.note}
-        </p>
-      </Section>
-
-      <Section title="Important Details to Consider" tone="mint">
-        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-          {rocketLanguagesContent.considerations.map((item) => (
-            <OfficialFactCard key={item.title} {...item} />
-          ))}
+        <div className="mt-3 grid gap-1">
+          <p className="max-w-xl text-xs leading-5 text-slate-600">
+            {homeContent.rocket.destinationNote}
+          </p>
+          <CtaDisclosure />
         </div>
       </Section>
 
@@ -205,21 +172,11 @@ export default function HomePage() {
         <Faq items={homeContent.faq} />
       </Section>
 
-      <Section title={homeContent.finalCta.title} tone="mint">
-        <p className="max-w-3xl text-sm leading-6 text-slate-700">{homeContent.finalCta.text}</p>
-        <div className="mt-6 flex flex-wrap gap-3">
-          <RocketCta
-            variant="free-trial"
-            label={homeContent.finalCta.primaryCta}
-            location="home final primary"
-          />
-          <RocketCta
-            variant="pricing"
-            label={homeContent.finalCta.secondaryCta}
-            location="home final secondary"
-          />
+      <section className="px-4 pb-16 sm:px-6 lg:px-8">
+        <div className="mx-auto max-w-7xl">
+          <IndependenceNotice />
         </div>
-      </Section>
+      </section>
     </>
   );
 }

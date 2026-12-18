@@ -9,9 +9,9 @@ export const siteConfig = {
   contactEmail: process.env.NEXT_PUBLIC_CONTACT_EMAIL || "",
   country: "Brazil",
   ownerName: "Ricardo Sanches",
-  defaultTitle: "Rocket Languages Guide: Course Features, Languages and Free Trial",
+  defaultTitle: "Language Course Guide: The Best Way to Learn a Language as an Adult",
   defaultDescription:
-    "An independent guide to Rocket Languages, including its course structure, language options, pronunciation tools, apps, lifetime access, free trial and refund policy.",
+    "An independent guide to learning a language as an adult: apps, tutors, structured courses and self-study compared honestly, with detailed guides for Spanish and French.",
   shareImage: "/language-learning-hero.png",
   currentYear: new Date().getFullYear(),
   independenceNotice:
@@ -46,9 +46,9 @@ export const legalNavItems: NavItem[] = [
 export const routeMetadata: Record<string, { title: string; description: string }> = {
   ...Object.fromEntries(languagePages.map((page) => [page.path, page.meta])),
   "/": {
-    title: "Rocket Languages Guide: Course Features, Languages and Free Trial",
+    title: "Language Course Guide: The Best Way to Learn a Language as an Adult",
     description:
-      "An independent guide to Rocket Languages, including its course structure, language options, pronunciation tools, apps, lifetime access, free trial and refund policy.",
+      "An independent guide to learning a language as an adult: apps, tutors, structured courses and self-study compared honestly, with detailed guides for Spanish and French.",
   },
   "/online-language-learning": {
     title: "How to Choose an Online Language-Learning Program",

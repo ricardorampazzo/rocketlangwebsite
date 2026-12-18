@@ -1,6 +1,7 @@
 import type { AllowedCtaLabel } from "@/config/affiliate";
 import { languageLinks } from "@/config/rocket";
 import type {
+  ComparisonCell,
   CourseLanguage,
   CoursePackage,
   FactualItem,
@@ -57,7 +58,7 @@ const COURSE = "course";
 const PRICING = "pricing";
 const BOTH = [COURSE, PRICING];
 
-function learningPaths(languageName: string): LearningPath[] {
+export function learningPaths(languageName: string): LearningPath[] {
   return [
     {
       id: "gamified-app",
@@ -124,6 +125,79 @@ function learningPaths(languageName: string): LearningPath[] {
   ];
 }
 
+/** Section anchors used by the "In short" links. */
+export const SECTION_IDS = {
+  pricing: "levels-and-pricing",
+  fit: "who-it-suits",
+  faq: "faq",
+} as const;
+
+const cell = (level: ComparisonCell["level"], text: string): ComparisonCell => ({ level, text });
+
+/**
+ * Compact version of learningPaths(): same order of columns (gamified apps, tutor, structured
+ * course, self-study). Every cell restates a pro or con from the detailed list.
+ */
+export function comparisonRows(): { label: string; cells: ComparisonCell[] }[] {
+  return [
+    {
+      label: "Cost",
+      cells: [
+        cell("good", "Free or low cost"),
+        cell("weak", "Highest ongoing cost"),
+        cell("mixed", "Paid upfront"),
+        cell("good", "Free or very cheap"),
+      ],
+    },
+    {
+      label: "Speaking practice",
+      cells: [
+        cell("weak", "Mostly tapping, little speaking"),
+        cell("good", "Live conversation with correction"),
+        cell("mixed", "Speak aloud from the start, no live partner"),
+        cell("weak", "No one checks your pronunciation"),
+      ],
+    },
+    {
+      label: "Structure",
+      cells: [
+        cell("mixed", "Set path, grammar shown by example"),
+        cell("mixed", "Depends on the teacher"),
+        cell("good", "Planned order, grammar explained"),
+        cell("weak", "You design the sequence"),
+      ],
+    },
+    {
+      label: "Flexibility",
+      cells: [
+        cell("good", "Five minutes, any time"),
+        cell("weak", "When the teacher is available"),
+        cell("good", "Any hour, repeat lessons freely"),
+        cell("good", "Complete freedom"),
+      ],
+    },
+    {
+      label: "Best for",
+      cells: [
+        cell("text", "A daily habit and basic vocabulary"),
+        cell("text", "Conversation with feedback, if the budget allows"),
+        cell("text", "A guided path from the basics on your own schedule"),
+        cell("text", "Self-directed learners who know what to study next"),
+      ],
+    },
+  ];
+}
+
+/** "2026-12-18" -> "December 2026" */
+function monthYear(isoDate: string) {
+  const [year, month] = isoDate.split("-").map(Number);
+  const months = [
+    "January", "February", "March", "April", "May", "June",
+    "July", "August", "September", "October", "November", "December",
+  ];
+  return `${months[month - 1]} ${year}`;
+}
+
 export function buildLanguagePage(input: LanguagePageInput): LanguagePageContent {
   const { languageName: lang, courseName: course, displayVerifiedAt: checked } = input;
   const links = languageLinks[input.language];
@@ -174,8 +248,35 @@ export function buildLanguagePage(input: LanguagePageInput): LanguagePageContent
       subtitle: input.hero.subtitle,
       primaryCta: input.primaryCta,
       secondaryCta: input.secondaryCta,
-      destinationNote: `The button opens the Rocket Languages free-trial sign-up for ${lang}. You sign up with an email address; no credit card is needed.`,
+      // The affiliate link opens the Rocket Languages home page, not the course for this
+      // language. Never promise a direct link to the course.
+      destinationNote: `Opens the Rocket Languages website. Choose ${lang} there to start the free lessons: email sign-up, no credit card.`,
+      updatedLabel: `Updated ${monthYear(input.verifiedAt)} · Independent guide`,
       sourceIds: BOTH,
+    },
+    inShort: {
+      title: "In short",
+      items: [
+        {
+          label: "Who it suits",
+          text: `Adults who want a structured, self-paced course to start speaking and understanding ${lang}. Not a fit if you need live lessons or an official certificate.`,
+        },
+        {
+          label: "Free trial",
+          text: "About 10% of the course, with no credit card and no expiry date. You sign up with an email address.",
+        },
+        {
+          label: "Price",
+          text: input.packages[0]?.listPrice
+            ? `From ${input.packages[0].listPrice} for Level 1, paid once, with lifetime access.`
+            : "See the official pricing page for current prices.",
+        },
+      ],
+      links: [
+        { label: "Prices", href: `#${SECTION_IDS.pricing}` },
+        { label: "Who it suits", href: `#${SECTION_IDS.fit}` },
+        { label: "FAQ", href: `#${SECTION_IDS.faq}` },
+      ],
     },
     paths: {
       title: `Four Ways to Learn ${lang}, Compared Honestly`,
@@ -183,6 +284,11 @@ export function buildLanguagePage(input: LanguagePageInput): LanguagePageContent
         "Most adults end up using one of these four approaches, or a mix of them. None of them is wrong. They suit different goals, budgets and schedules.",
       items: learningPaths(lang),
       note: "These are general descriptions of each approach, not reviews of any particular product.",
+      comparison: {
+        caption: `Four ways to learn ${lang} compared by cost, speaking practice, structure and flexibility`,
+        rows: comparisonRows(),
+        legend: "✓ strong point · ~ partly, or depends · ✗ weak point",
+      },
     },
     structured: {
       title: "Why a Structured Course Tends to Work Better If Your Goal Is Conversation",

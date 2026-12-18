@@ -85,6 +85,8 @@ export interface FeatureCard {
 export interface LanguagePageMedia {
   video: {
     src: string;
+    /** Lighter file for screens up to 767 px wide (854x480). */
+    mobileSrc?: string;
     poster: string;
     caption: string;
     width: number;
@@ -100,6 +102,14 @@ export interface LanguagePageMedia {
   dashboardImage: MediaImage;
   /** "What the course includes" cards, in display order. */
   features: FeatureCard[];
+}
+
+/** ✓ strong point, ~ depends or partial, ✗ weak point, "text" for a plain text cell. */
+export type ComparisonLevel = "good" | "mixed" | "weak" | "text";
+
+export interface ComparisonCell {
+  level: ComparisonLevel;
+  text: string;
 }
 
 export interface LanguagePageContent {
@@ -118,14 +128,28 @@ export interface LanguagePageContent {
     subtitle: string;
     primaryCta: string;
     secondaryCta: string;
+    /** Where the affiliate button really goes, shown next to each main button. */
     destinationNote: string;
+    /** "Updated December 2026 · Independent guide" */
+    updatedLabel: string;
     sourceIds: string[];
+  };
+  inShort: {
+    title: string;
+    items: { label: string; text: string }[];
+    links: { label: string; href: string }[];
   };
   paths: {
     title: string;
     introduction: string;
     items: LearningPath[];
     note: string;
+    /** Compact table: one row per criterion, one cell per learning path (same order as items). */
+    comparison: {
+      caption: string;
+      rows: { label: string; cells: ComparisonCell[] }[];
+      legend: string;
+    };
   };
   structured: {
     title: string;

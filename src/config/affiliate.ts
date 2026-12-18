@@ -20,7 +20,7 @@ export const affiliateDisclosure =
   "Some links on this website are affiliate links. We may earn a commission if you make a qualifying purchase through one of these links, at no additional cost to you.";
 
 export const affiliateDisclosureShort =
-  "Affiliate link: we may earn a commission if you later buy, at no extra cost to you.";
+  "Affiliate link: we may earn a commission at no extra cost to you.";
 
 export const allowedCtaLabels = [
   "Try Rocket Languages Free",
@@ -34,6 +34,9 @@ export const allowedCtaLabels = [
   "Read the Official Refund Policy",
   "Check Current Pricing",
   "Start the Free Spanish Lessons",
+  "Try Rocket Spanish Free",
+  "Try Rocket French Free",
+  "Try Rocket German Free",
   "See Rocket Spanish Levels and Pricing",
   "Start the Free French Lessons",
   "See Rocket French Levels and Pricing",

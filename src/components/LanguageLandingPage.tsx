@@ -8,12 +8,16 @@ import { PricingJumpLink } from "@/components/PricingJumpLink";
 import { RocketCta } from "@/components/RocketCta";
 import { Section } from "@/components/Section";
 import { SourceList } from "@/components/SourceList";
+import { StickyCta } from "@/components/StickyCta";
 import { StructuredData } from "@/components/StructuredData";
 import { siteConfig } from "@/config/site";
+import { SECTION_IDS } from "@/content/languages/shared";
 import { absoluteUrl } from "@/lib/metadata";
-import type { CoursePackage, LanguagePageContent } from "@/types/content";
+import type { ComparisonCell, CoursePackage, LanguagePageContent } from "@/types/content";
 
-const PRICING_SECTION_ID = "levels-and-pricing";
+const PRICING_SECTION_ID = SECTION_IDS.pricing;
+const HERO_CTA_ID = "hero-cta";
+const FINAL_CTA_ID = "final-cta";
 
 /** Shown instead of a figure that has not been confirmed against an official source. */
 const UNCONFIRMED = "See the official page";
@@ -43,6 +47,74 @@ function CheckList({ items, marker }: { items: string[]; marker: string }) {
   );
 }
 
+const LEVEL_MARK: Record<ComparisonCell["level"], { mark: string; label: string; className: string }> = {
+  good: { mark: "✓", label: "Strong point:", className: "text-teal-700" },
+  mixed: { mark: "~", label: "Partly:", className: "text-amber-700" },
+  weak: { mark: "✗", label: "Weak point:", className: "text-rose-700" },
+  text: { mark: "", label: "", className: "" },
+};
+
+function ComparisonTable({
+  columns,
+  rows,
+  caption,
+}: {
+  columns: string[];
+  rows: LanguagePageContent["paths"]["comparison"]["rows"];
+  caption: string;
+}) {
+  return (
+    // Scrolls sideways inside its own box on narrow screens; the page itself never does.
+    // "relative" matters: it makes this box the containing block of the absolutely positioned
+    // sr-only labels, which would otherwise escape the clipping and widen the whole page.
+    <div className="relative overflow-x-auto rounded-lg border border-slate-200 bg-white">
+      <table className="w-full min-w-[640px] border-collapse text-left text-sm">
+        <caption className="sr-only">{caption}</caption>
+        <thead>
+          <tr className="border-b border-slate-200 bg-slate-50 text-xs text-slate-700">
+            <th scope="col" className="sticky left-0 z-10 w-28 bg-slate-50 px-3 py-3 font-semibold">
+              <span className="sr-only">Criterion</span>
+            </th>
+            {columns.map((column) => (
+              <th key={column} scope="col" className="px-3 py-3 align-bottom font-semibold">
+                {column}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((row) => (
+            <tr key={row.label} className="border-b border-slate-100 last:border-b-0">
+              <th
+                scope="row"
+                className="sticky left-0 z-10 bg-white px-3 py-3 align-top text-xs font-semibold uppercase tracking-[0.08em] text-slate-600"
+              >
+                {row.label}
+              </th>
+              {row.cells.map((item, index) => {
+                const level = LEVEL_MARK[item.level];
+                return (
+                  <td key={columns[index]} className="px-3 py-3 align-top leading-5 text-slate-700">
+                    {level.mark ? (
+                      <>
+                        <span aria-hidden="true" className={`mr-1 font-bold ${level.className}`}>
+                          {level.mark}
+                        </span>
+                        <span className="sr-only">{level.label} </span>
+                      </>
+                    ) : null}
+                    {item.text}
+                  </td>
+                );
+              })}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
 function PackageTable({ packages, caption }: { packages: CoursePackage[]; caption: string }) {
   return (
     <>
@@ -66,7 +138,7 @@ function PackageTable({ packages, caption }: { packages: CoursePackage[]; captio
       </div>
 
       {/* Tablets and up: a regular table. */}
-      <div className="hidden overflow-x-auto rounded-lg border border-slate-200 bg-white md:block">
+      <div className="relative hidden overflow-x-auto rounded-lg border border-slate-200 bg-white md:block">
         <table className="w-full min-w-[720px] border-collapse text-left text-sm">
           <caption className="sr-only">{caption}</caption>
           <thead>
@@ -174,10 +246,13 @@ export function LanguageLandingPage({ content }: { content: LanguagePageContent 
               <h1 className="mt-3 text-3xl font-semibold tracking-normal text-slate-950 sm:mt-4 sm:text-5xl">
                 {content.hero.title}
               </h1>
+              <p className="mt-2 text-xs font-medium text-slate-500 sm:text-sm">
+                {content.hero.updatedLabel}
+              </p>
               <p className="mt-4 text-base leading-7 text-slate-700 sm:mt-5 sm:text-lg sm:leading-8">
                 {content.hero.subtitle}
               </p>
-              <div className="mt-6 flex flex-wrap gap-3 sm:mt-7">
+              <div id={HERO_CTA_ID} className="mt-6 flex flex-wrap gap-3 sm:mt-7">
                 <RocketCta
                   variant="free-trial"
                   language={content.language}
@@ -201,10 +276,45 @@ export function LanguageLandingPage({ content }: { content: LanguagePageContent 
           </div>
         </section>
 
+        <section aria-label={content.inShort.title} className="px-4 pb-8 sm:px-6 lg:px-8">
+          <div className="mx-auto max-w-7xl">
+            <div className="max-w-3xl rounded-lg border border-teal-200 bg-white p-4 shadow-sm sm:p-5">
+              <h2 className="text-xs font-semibold uppercase tracking-[0.16em] text-teal-700">
+                {content.inShort.title}
+              </h2>
+              <dl className="mt-3 grid gap-2 text-sm leading-6 text-slate-700">
+                {content.inShort.items.map((item) => (
+                  <div key={item.label} className="sm:flex sm:gap-3">
+                    <dt className="shrink-0 font-semibold text-slate-950 sm:w-28">{item.label}</dt>
+                    <dd>{item.text}</dd>
+                  </div>
+                ))}
+              </dl>
+              <nav aria-label="Jump to section" className="mt-3 border-t border-slate-100 pt-3">
+                <ul className="flex flex-wrap gap-x-2 gap-y-1 text-sm font-semibold">
+                  {content.inShort.links.map((link, index) => (
+                    <li key={link.href} className="flex items-center gap-2">
+                      {index > 0 ? (
+                        <span aria-hidden="true" className="text-slate-400">
+                          ·
+                        </span>
+                      ) : null}
+                      <a href={link.href} className="text-teal-800 underline underline-offset-2">
+                        {link.label}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </nav>
+            </div>
+          </div>
+        </section>
+
         <section aria-label={`${content.courseName} course tour video`} className="px-4 pb-14 sm:px-6 lg:px-8">
           <div className="mx-auto max-w-7xl">
             <CourseTourVideo
               src={content.media.video.src}
+              mobileSrc={content.media.video.mobileSrc}
               poster={content.media.video.poster}
               caption={content.media.video.caption}
               width={content.media.video.width}
@@ -216,69 +326,76 @@ export function LanguageLandingPage({ content }: { content: LanguagePageContent 
 
         <Section title={content.paths.title} tone="white">
           <p className="max-w-3xl text-sm leading-6 text-slate-700">{content.paths.introduction}</p>
-          <div className="mt-6 grid gap-4 md:grid-cols-2">
-            {content.paths.items.map((path) => (
-              <article key={path.id} className="rounded-lg border border-slate-200 bg-white p-6">
-                <h3 className="text-xl font-semibold text-slate-950">{path.title}</h3>
-                <p className="mt-2 text-sm leading-6 text-slate-600">{path.summary}</p>
-                <div className="mt-4 grid gap-4 sm:grid-cols-2">
-                  <div>
-                    <p className="text-xs font-semibold uppercase tracking-[0.14em] text-teal-700">
-                      Pros
-                    </p>
-                    <CheckList items={path.pros} marker="+" />
-                  </div>
-                  <div>
-                    <p className="text-xs font-semibold uppercase tracking-[0.14em] text-slate-600">
-                      Cons
-                    </p>
-                    <CheckList items={path.cons} marker="−" />
-                  </div>
-                </div>
-              </article>
-            ))}
+          <div className="mt-6">
+            <ComparisonTable
+              columns={content.paths.items.map((path) => path.title)}
+              rows={content.paths.comparison.rows}
+              caption={content.paths.comparison.caption}
+            />
+            <p className="mt-2 text-xs leading-5 text-slate-500">
+              {content.paths.comparison.legend}
+              <span className="md:hidden"> · Swipe the table sideways to compare.</span>
+            </p>
           </div>
+          <details className="group mt-6 rounded-lg border border-slate-200 bg-white">
+            <summary className="cursor-pointer list-none px-5 py-4 text-sm font-semibold text-teal-800 marker:hidden">
+              <span className="group-open:hidden">See the full pros and cons</span>
+              <span className="hidden group-open:inline">Hide the full pros and cons</span>
+            </summary>
+            <div className="grid gap-4 border-t border-slate-100 p-4 md:grid-cols-2 sm:p-5">
+              {content.paths.items.map((path) => (
+                <article key={path.id} className="rounded-lg border border-slate-200 bg-white p-5">
+                  <h3 className="text-lg font-semibold text-slate-950">{path.title}</h3>
+                  <p className="mt-2 text-sm leading-6 text-slate-600">{path.summary}</p>
+                  <div className="mt-4 grid gap-4 sm:grid-cols-2">
+                    <div>
+                      <p className="text-xs font-semibold uppercase tracking-[0.14em] text-teal-700">
+                        Pros
+                      </p>
+                      <CheckList items={path.pros} marker="+" />
+                    </div>
+                    <div>
+                      <p className="text-xs font-semibold uppercase tracking-[0.14em] text-slate-600">
+                        Cons
+                      </p>
+                      <CheckList items={path.cons} marker="−" />
+                    </div>
+                  </div>
+                </article>
+              ))}
+            </div>
+          </details>
           <p className="mt-5 text-sm leading-6 text-slate-600">{content.paths.note}</p>
         </Section>
 
         <Section title={content.structured.title} tone="mint">
-          <div className="grid max-w-3xl gap-4 text-sm leading-6 text-slate-700">
-            {content.structured.paragraphs.map((paragraph) => (
-              <p key={paragraph}>{paragraph}</p>
-            ))}
-          </div>
+          <p className="max-w-3xl text-sm leading-6 text-slate-700">
+            {content.structured.paragraphs[0]}
+          </p>
           <div className="mt-6 grid gap-4 md:grid-cols-3">
             {content.structured.points.map((point) => (
-              <article key={point.title} className="rounded-lg bg-white p-6">
+              <article key={point.title} className="rounded-lg bg-white p-5">
                 <h3 className="text-lg font-semibold text-slate-950">{point.title}</h3>
                 <p className="mt-2 text-sm leading-6 text-slate-600">{point.description}</p>
               </article>
             ))}
           </div>
-          <div className="mt-6 grid max-w-3xl gap-4 text-sm leading-6 text-slate-700">
-            <p>{content.structured.languageNote}</p>
-            <p className="rounded-lg bg-white p-4">{content.structured.caveat}</p>
-          </div>
-        </Section>
-
-        <Section title={content.organization.title} tone="white">
-          <div className="grid gap-8 lg:grid-cols-[0.8fr_1fr] lg:items-center">
-            <div className="grid max-w-3xl gap-4 text-sm leading-6 text-slate-700">
-              {content.organization.paragraphs.map((paragraph) => (
+          <details className="group mt-6 max-w-3xl">
+            <summary className="cursor-pointer list-none text-sm font-semibold text-teal-800 underline underline-offset-2 marker:hidden">
+              <span className="group-open:hidden">Read more</span>
+              <span className="hidden group-open:inline">Read less</span>
+            </summary>
+            <div className="mt-4 grid gap-4 text-sm leading-6 text-slate-700">
+              {content.structured.paragraphs.slice(1).map((paragraph) => (
                 <p key={paragraph}>{paragraph}</p>
               ))}
+              <p>{content.structured.languageNote}</p>
             </div>
-            <figure>
-              <ZoomableScreenshot
-                image={content.media.dashboardImage}
-                sizes="(min-width: 1024px) 55vw, 100vw"
-                className="rounded-lg border border-slate-200 shadow-sm"
-              />
-              <figcaption className="mt-2 text-xs leading-5 text-slate-500">
-                {content.includes.screenshotCredit}
-              </figcaption>
-            </figure>
-          </div>
+          </details>
+          {/* Kept visible on purpose: it is the guide's "no fluency promise". */}
+          <p className="mt-6 max-w-3xl rounded-lg bg-white p-4 text-sm leading-6 text-slate-700">
+            {content.structured.caveat}
+          </p>
         </Section>
 
         <Section title={content.includes.title} tone="light">
@@ -349,12 +466,39 @@ export function LanguageLandingPage({ content }: { content: LanguagePageContent 
                 location={`${locationPrefix} pricing`}
               />
             </div>
-            <CtaDisclosure />
+            <div className="grid gap-1">
+              <p className="max-w-xl text-xs leading-5 text-slate-600">
+                {content.hero.destinationNote}
+              </p>
+              <CtaDisclosure />
+            </div>
+          </div>
+        </Section>
+
+        {/* After the prices on purpose: keeps the price table in the first half of the page on
+            phones, and the levels and modules read naturally right after the level packages. */}
+        <Section title={content.organization.title} tone="light">
+          <div className="grid gap-8 lg:grid-cols-[0.8fr_1fr] lg:items-center">
+            <div className="grid max-w-3xl gap-4 text-sm leading-6 text-slate-700">
+              {content.organization.paragraphs.map((paragraph) => (
+                <p key={paragraph}>{paragraph}</p>
+              ))}
+            </div>
+            <figure>
+              <ZoomableScreenshot
+                image={content.media.dashboardImage}
+                sizes="(min-width: 1024px) 55vw, 100vw"
+                className="rounded-lg border border-slate-200 shadow-sm"
+              />
+              <figcaption className="mt-2 text-xs leading-5 text-slate-500">
+                {content.includes.screenshotCredit}
+              </figcaption>
+            </figure>
           </div>
         </Section>
 
         {content.firstImpressions.trim() ? (
-          <Section title="First Impressions From the Site Owner" tone="light">
+          <Section title="First Impressions From the Site Owner" tone="mint">
             <div className="grid max-w-3xl gap-4 text-sm leading-6 text-slate-700">
               {content.firstImpressions
                 .split(/\n\s*\n/)
@@ -371,7 +515,7 @@ export function LanguageLandingPage({ content }: { content: LanguagePageContent 
           </Section>
         ) : null}
 
-        <Section title={content.fit.title} tone="white">
+        <Section id={SECTION_IDS.fit} title={content.fit.title} tone="white">
           <div className="grid gap-4 md:grid-cols-2">
             <div className="rounded-lg border border-teal-200 bg-teal-50 p-6">
               <h3 className="text-lg font-semibold text-slate-950">{content.fit.goodFitTitle}</h3>
@@ -385,13 +529,13 @@ export function LanguageLandingPage({ content }: { content: LanguagePageContent 
           <p className="mt-5 text-sm leading-6 text-slate-600">{content.fit.note}</p>
         </Section>
 
-        <Section title="Frequently Asked Questions" tone="mint">
+        <Section id={SECTION_IDS.faq} title="Frequently Asked Questions" tone="mint">
           <Faq items={content.faq} />
         </Section>
 
         <Section title={content.finalCta.title} tone="white">
           <p className="max-w-3xl text-sm leading-6 text-slate-700">{content.finalCta.paragraph}</p>
-          <div className="mt-6 grid gap-3">
+          <div id={FINAL_CTA_ID} className="mt-6 grid gap-3">
             <div>
               <RocketCta
                 variant="free-trial"
@@ -416,6 +560,13 @@ export function LanguageLandingPage({ content }: { content: LanguagePageContent 
           <SourceList intro={content.sourcesIntro} sources={content.sources} />
         </Section>
       </article>
+      <StickyCta
+        heroAnchorId={HERO_CTA_ID}
+        finalAnchorId={FINAL_CTA_ID}
+        language={content.language}
+        label={content.hero.primaryCta}
+        location={`${locationPrefix} sticky`}
+      />
     </>
   );
 }

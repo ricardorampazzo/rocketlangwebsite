@@ -76,7 +76,7 @@ public/                imagem autoral usada no hero
 
 ## Edição de conteúdo
 
-- Conteúdo geral da home: `src/content/home.ts`
+- Home (hub com os guias por idioma): `src/content/home.ts`
 - Guia de aprendizado online: `src/content/learning-guide.ts`
 - Dados da Rocket Languages: `src/content/rocket-languages.ts`
 - Políticas e critérios editoriais: `src/content/legal.ts`
@@ -115,7 +115,20 @@ O vídeo toca sozinho, sem som e em loop, só enquanto está na tela. Com "reduz
 
 `firstImpressions` fica vazio por padrão e a seção não aparece. Quando preenchido (parágrafos separados por linha em branco), vira a seção "First Impressions From the Site Owner", com o aviso de que é opinião pessoal.
 
-O botão secundário do hero ("See Rocket ... Levels and Pricing") é uma âncora para a tabela de níveis e preços da própria página. Só o botão "Start the Free ... Lessons" sai do site, porque o link de afiliado leva ao cadastro do teste grátis.
+O botão secundário do hero ("See Rocket ... Levels and Pricing") é uma âncora para a tabela de níveis e preços da própria página.
+
+O link de afiliado da ClickBank abre a **página inicial** da Rocket Languages, não o curso do idioma. O texto ao lado dos botões (`hero.destinationNote`) diz isso ("Opens the Rocket Languages website. Choose Spanish there…"); nenhum texto pode prometer que o clique leva direto ao curso.
+
+Estrutura da página, pensada para o celular:
+
+- Hero com "Updated <mês> <ano> · Independent guide" abaixo do H1 (calculado a partir de `verifiedAt`).
+- "In short": para quem é, teste grátis e preço inicial (lido do primeiro pacote), com âncoras para Prices, Who it suits e FAQ.
+- Comparação dos quatro caminhos em tabela (✓ / ~ / ✗); no celular a tabela rola de lado dentro do próprio bloco. Os prós e contras completos ficam num `<details>` fechado.
+- "Why a structured course": primeiro parágrafo e os três cards visíveis, o resto num "Read more". O aviso de que nenhum curso garante fluência continua visível.
+- "How the Course Is Organized" vem depois da tabela de preços, para os preços começarem antes da metade da página no celular.
+- Barra fixa no celular (`StickyCta`, < 768 px): aparece quando o botão do hero sai da tela, some quando o CTA final aparece, espera o banner de cookies ser respondido e pode ser fechada (fica fechada na sessão). O link sai com `ad=sticky`.
+- Vídeo: `preload="none"` e play só quando entra na tela; no celular usa `media.video.mobileSrc` (854x480), no desktop o arquivo completo.
+- Perto dos botões fica só a linha curta de afiliado; o aviso completo de site independente e o disclosure completo ficam no fim da página e no rodapé. Só o botão "Start the Free ... Lessons" sai do site, porque o link de afiliado leva ao cadastro do teste grátis.
 
 ## Adição de fontes
 
@@ -163,7 +176,7 @@ Além do `tid`, o link leva os parâmetros de afiliado da ClickBank ([Affiliate 
 | `traffic_source` | `utm_source` da URL de entrada; sem ele, `googleAds` quando a visita veio com um ID de clique do Google |
 | `campaign` | `cmp` da URL de entrada; sem ele, `utm_campaign` |
 | `creative` | `utm_content` |
-| `ad` | posição na página: `features` depois que a pessoa usa o botão "See Rocket ... Levels and Pricing" abaixo dos cards |
+| `ad` | posição na página: `sticky` no botão da barra fixa do celular; `features` depois que a pessoa usa o botão "See Rocket ... Levels and Pricing" abaixo dos cards |
 | `extclid` | ID de clique do Google Ads (`gclid`, ou `gbraid` / `wbraid`), que o Google adiciona sozinho com a marcação automática |
 
 Os valores são limpos para os caracteres que a ClickBank aceita (letras, números, espaço, `_`, `-`, `+`) e cortados no tamanho máximo de cada parâmetro. Os dois parâmetros ficam no `sessionStorage` junto com os UTMs, então continuam valendo se a pessoa navegar para outra página antes de clicar. Se o link configurado já tiver um `tid`, ele é substituído.
