@@ -43,8 +43,13 @@ NEXT_PUBLIC_ROCKET_OFFICIAL_URL=https://www.rocketlanguages.com/
 NEXT_PUBLIC_ROCKET_PRICING_URL=https://www.rocketlanguages.com/pricing
 NEXT_PUBLIC_ROCKET_FREE_TRIAL_URL=https://www.rocketlanguages.com/
 NEXT_PUBLIC_ROCKET_AFFILIATE_URL=
+NEXT_PUBLIC_ROCKET_AFFILIATE_URL_SPANISH=
+NEXT_PUBLIC_ROCKET_AFFILIATE_URL_FRENCH=
+NEXT_PUBLIC_ROCKET_AFFILIATE_URL_GERMAN=
 NEXT_PUBLIC_GA_ID=""
 NEXT_PUBLIC_GTM_ID=""
+NEXT_PUBLIC_GOOGLE_ADS_ID=""
+NEXT_PUBLIC_GOOGLE_ADS_CTA_LABEL=""
 ```
 
 O modo inicial deve permanecer:
@@ -58,10 +63,12 @@ NEXT_PUBLIC_AFFILIATE_MODE=false
 ```text
 src/
   app/                 rotas, páginas, sitemap, robots e 404
+  app/[languagePage]/  rota única das landing pages por idioma (/learn-spanish, /learn-french)
   components/          componentes reutilizáveis
   config/              nome do site, URLs, modo afiliado e metadados
   content/             conteúdo editorial centralizado
-  lib/                 helpers de metadata e UTM
+  content/languages/   conteúdo das landing pages por idioma
+  lib/                 helpers de metadata, UTM, campanha (tid) e Google tag
   types/               tipos compartilhados
 public/                imagem autoral usada no hero
 ```
@@ -72,8 +79,42 @@ public/                imagem autoral usada no hero
 - Guia de aprendizado online: `src/content/learning-guide.ts`
 - Dados da Rocket Languages: `src/content/rocket-languages.ts`
 - Políticas e critérios editoriais: `src/content/legal.ts`
+- Landing pages por idioma: `src/content/languages/<idioma>.ts`
 
 Não inclua preços, idiomas disponíveis, recursos, datas ou políticas sem fonte verificável. Quando um dado não estiver confirmado, deixe o campo vazio para que o site use a mensagem segura.
+
+## Landing pages por idioma (tráfego pago)
+
+As rotas `/learn-spanish` e `/learn-french` são geradas a partir de `src/content/languages`. O template é `src/components/LanguageLandingPage.tsx` e a rota é `src/app/[languagePage]/page.tsx`; nenhum dos dois tem texto específico de idioma.
+
+- `shared.ts`: textos comuns a todos os idiomas (comparação dos caminhos, fatos comuns do curso, FAQ) e a função `buildLanguagePage`.
+- `spanish.ts` / `french.ts`: somente o que muda por idioma (título, nota, vozes, avaliação, pacotes e preços), com a data de verificação.
+- `index.ts`: lista `languagePages`. Menu ("Languages"), sitemap, metadados e a rota saem dessa lista.
+
+Para adicionar alemão:
+
+1. Copie `spanish.ts` para `german.ts` e troque os dados pelos verificados na página oficial do Rocket German (`language: "german"`, `path: "/learn-german"`, rótulos `Start the Free German Lessons` e `See Rocket German Levels and Pricing`, que já estão em `allowedCtaLabels`).
+2. Importe em `index.ts` e inclua na lista `languagePages`.
+3. Abra e confira as duas URLs oficiais de alemão em `languageLinks` (`src/config/rocket.ts`); elas seguem o padrão das outras e ainda não foram verificadas.
+
+Um número não confirmado deve ficar como string vazia: a tabela mostra "See the official page" no lugar.
+
+### Vídeo e prints
+
+Os arquivos ficam em `public/videos` e `public/screenshots` e não devem ser editados, recomprimidos nem renomeados. Cada arquivo de idioma tem um bloco `media`:
+
+- `video`: `src`, `poster`, `caption`, largura, altura e `duration` (duração real do arquivo, em ISO 8601). Usado no `CourseTourVideo`, no `og:image` da página (o poster) e no JSON-LD `VideoObject`.
+- `levelsImage`: print dos níveis, ao lado da tabela de preços.
+- `dashboardImage`: print do painel, na seção "How the Course Is Organized".
+- `features`: cards de "What the course includes", na ordem em que aparecem. A descrição só pode repetir fatos já verificados.
+
+`width` e `height` são o tamanho real de cada arquivo. Ao trocar um print, leia o tamanho do arquivo novo; não estime.
+
+O vídeo toca sozinho, sem som e em loop, só enquanto está na tela. Com "reduzir movimento" ligado no sistema, ele não começa sozinho: aparece o poster com um botão de play. Os controles nativos aparecem depois do primeiro clique. Clicar num print abre a imagem ampliada num `<dialog>` (fecha com Esc, com o botão Close ou clicando fora).
+
+`firstImpressions` fica vazio por padrão e a seção não aparece. Quando preenchido (parágrafos separados por linha em branco), vira a seção "First Impressions From the Site Owner", com o aviso de que é opinião pessoal.
+
+O botão secundário do hero ("See Rocket ... Levels and Pricing") é uma âncora para a tabela de níveis e preços da própria página. Só o botão "Start the Free ... Lessons" sai do site, porque o link de afiliado leva ao cadastro do teste grátis.
 
 ## Adição de fontes
 
@@ -97,9 +138,22 @@ Configure os links apenas por variáveis:
 - `NEXT_PUBLIC_ROCKET_OFFICIAL_URL`: URL oficial usada para links gerais no modo de avaliação.
 - `NEXT_PUBLIC_ROCKET_PRICING_URL`: URL oficial usada nos CTAs de cursos e preços.
 - `NEXT_PUBLIC_ROCKET_FREE_TRIAL_URL`: URL oficial usada nos CTAs de free trial.
-- `NEXT_PUBLIC_ROCKET_AFFILIATE_URL`: URL aprovada usada quando o modo afiliado estiver ativo.
+- `NEXT_PUBLIC_ROCKET_AFFILIATE_URL`: link de afiliado genérico, usado quando o modo afiliado estiver ativo. É o fallback quando o idioma não tem link próprio.
+- `NEXT_PUBLIC_ROCKET_AFFILIATE_URL_SPANISH`, `NEXT_PUBLIC_ROCKET_AFFILIATE_URL_FRENCH`, `NEXT_PUBLIC_ROCKET_AFFILIATE_URL_GERMAN`: link de afiliado (hoplink da ClickBank) de cada idioma, usado nas landing pages daquele idioma.
 
 Não altere páginas manualmente para trocar o destino dos CTAs.
+
+`getRocketUrl(variant, language?)` escolhe o destino: link do idioma, senão o genérico, senão a página oficial. O CTA da política de reembolso sempre abre a política oficial, nunca o link de afiliado.
+
+## Tracking ID da ClickBank (`tid`)
+
+Com o modo afiliado ativo, todo link de afiliado sai com o parâmetro `tid`, que aparece nos relatórios de vendas da ClickBank. O formato é `<idioma><país><campanha>`, só letras e números, no máximo 24 caracteres:
+
+- idioma: `es`, `fr` ou `de`, conforme a landing page (vazio nas páginas genéricas);
+- país: parâmetro `cc` da URL de entrada, duas letras, sempre em maiúsculas;
+- campanha: parâmetro `cmp` da URL de entrada, sempre em minúsculas.
+
+Exemplo: o anúncio aponta para `/learn-spanish?cc=CA&cmp=best` e o botão sai com `tid=esCAbest`. O botão "See Rocket ... Levels and Pricing" que fica depois dos cards rola até a tabela de preços e grava `features` na sessão; a partir daí os links de afiliado da página saem também com `ad=features`. O `ad` aparece no evento do Google Analytics, mas não nos relatórios da ClickBank, que mostram só o `tid`. Sem `cc` e `cmp`, o `tid` é só `es`. Os dois parâmetros ficam no `sessionStorage` junto com os UTMs, então continuam valendo se a pessoa navegar para outra página antes de clicar. Se o link configurado já tiver um `tid`, ele é substituído.
 
 ## Ativação do modo afiliado
 
@@ -119,7 +173,18 @@ Analytics é opcional:
 - `NEXT_PUBLIC_GA_ID`
 - `NEXT_PUBLIC_GTM_ID`
 
-Se ambos estiverem vazios, nenhum script é carregado. Se algum estiver configurado, o banner de consentimento aparece e os scripts só carregam após aceite. O evento de clique externo é `outbound_provider_click`.
+Se ambos estiverem vazios, nenhum script de analytics é carregado. Se algum estiver configurado, o banner de consentimento aparece e os scripts de analytics só carregam após aceite. O evento de clique externo é `outbound_provider_click`, enviado ao GA depois do aceite.
+
+## Google Ads
+
+- `NEXT_PUBLIC_GOOGLE_ADS_ID`: ID da conta, no formato `AW-XXXXXXXXX`.
+- `NEXT_PUBLIC_GOOGLE_ADS_CTA_LABEL`: rótulo da ação de conversão (a parte depois da barra em `AW-XXXXXXXXX/rotulo`).
+
+Com o ID preenchido, o `gtag.js` carrega em todas as páginas já na entrada, com Google Consent Mode v2: `ad_storage`, `ad_user_data`, `ad_personalization` e `analytics_storage` começam como `denied` e passam a `granted` quando a pessoa aceita no banner (voltam a `denied` se ela rejeitar depois). Antes do aceite a tag só manda sinais sem cookies.
+
+O clique em qualquer `RocketCta` dispara `gtag('event', 'conversion', { send_to: '<ADS_ID>/<LABEL>' })`, com ou sem aceite. A única exceção é o CTA da política de reembolso, que não é um clique de oferta. Sem o rótulo configurado, a tag carrega mas nenhuma conversão é enviada.
+
+Os hosts do Google Ads estão liberados na Content-Security-Policy em `next.config.ts`.
 
 ## Deploy na Vercel
 
@@ -154,7 +219,8 @@ Se ambos estiverem vazios, nenhum script é carregado. Se algum estiver configur
 - Revisar disclosure.
 - Testar `rel="sponsored nofollow noopener"`.
 - Testar link externo.
-- Configurar rastreamento, se necessário.
+- Preencher os links de afiliado por idioma e conferir o `tid` no botão (`?cc=CA&cmp=test`).
+- Configurar `NEXT_PUBLIC_GOOGLE_ADS_ID` e `NEXT_PUBLIC_GOOGLE_ADS_CTA_LABEL` e conferir a conversão no Google Tag Assistant.
 - Confirmar regras de Google Ads.
 - Confirmar brand bidding.
 - Confirmar países autorizados.

@@ -2,9 +2,10 @@ import type { Metadata } from "next";
 import "./globals.css";
 import { Footer } from "@/components/Footer";
 import { Header } from "@/components/Header";
+import { CampaignCapture } from "@/components/CampaignCapture";
 import { CookieConsent } from "@/components/CookieConsent";
 import { siteConfig } from "@/config/site";
-import { analyticsConfigured, affiliateConfig } from "@/config/affiliate";
+import { affiliateConfig, trackingConfigured } from "@/config/affiliate";
 import { absoluteUrl } from "@/lib/metadata";
 
 export const metadata: Metadata = {
@@ -44,8 +45,13 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         <Header />
         <main id="main-content">{children}</main>
         <Footer />
-        {analyticsConfigured() ? (
-          <CookieConsent gaId={affiliateConfig.gaId} gtmId={affiliateConfig.gtmId} />
+        <CampaignCapture />
+        {trackingConfigured() ? (
+          <CookieConsent
+            gaId={affiliateConfig.gaId}
+            gtmId={affiliateConfig.gtmId}
+            adsId={affiliateConfig.googleAdsId}
+          />
         ) : null}
       </body>
     </html>

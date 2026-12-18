@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { legalNavItems, navItems, siteConfig } from "@/config/site";
+import { allNavItems, legalNavItems, siteConfig } from "@/config/site";
 
 export function Footer() {
   return (
@@ -18,7 +18,7 @@ export function Footer() {
         <nav aria-label="Footer navigation">
           <p className="text-sm font-semibold text-slate-100">Explore</p>
           <div className="mt-4 grid gap-3 text-sm text-slate-300">
-            {navItems.map((item) => (
+            {allNavItems.map((item) => (
               <Link key={item.href} href={item.href} className="hover:text-white">
                 {item.label}
               </Link>

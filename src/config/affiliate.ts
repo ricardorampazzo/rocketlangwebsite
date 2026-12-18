@@ -1,4 +1,11 @@
-import { analyticsConfigured, getRocketRel, getRocketUrl, rocketConfig } from "@/config/rocket";
+import {
+  analyticsConfigured,
+  getRocketRel,
+  getRocketUrl,
+  googleAdsConfigured,
+  rocketConfig,
+  trackingConfigured,
+} from "@/config/rocket";
 
 export const affiliateConfig = {
   affiliateMode: rocketConfig.affiliateMode,
@@ -6,10 +13,14 @@ export const affiliateConfig = {
   rocketOfficialUrl: rocketConfig.officialHomepage,
   gaId: rocketConfig.gaId,
   gtmId: rocketConfig.gtmId,
+  googleAdsId: rocketConfig.googleAdsId,
 };
 
 export const affiliateDisclosure =
   "Some links on this website are affiliate links. We may earn a commission if you make a qualifying purchase through one of these links, at no additional cost to you.";
+
+export const affiliateDisclosureShort =
+  "Affiliate link: we may earn a commission if you later buy, at no extra cost to you.";
 
 export const allowedCtaLabels = [
   "Try Rocket Languages Free",
@@ -22,6 +33,12 @@ export const allowedCtaLabels = [
   "View Current Course Options",
   "Read the Official Refund Policy",
   "Check Current Pricing",
+  "Start the Free Spanish Lessons",
+  "See Rocket Spanish Levels and Pricing",
+  "Start the Free French Lessons",
+  "See Rocket French Levels and Pricing",
+  "Start the Free German Lessons",
+  "See Rocket German Levels and Pricing",
 ] as const;
 
 export type AllowedCtaLabel = (typeof allowedCtaLabels)[number];
@@ -33,4 +50,4 @@ export function getRocketDestinationUrl() {
 export function getExternalRel() {
   return getRocketRel("provider");
 }
-export { analyticsConfigured };
+export { analyticsConfigured, googleAdsConfigured, trackingConfigured };

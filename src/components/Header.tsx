@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { DesktopNav } from "@/components/DesktopNav";
 import { MobileNav } from "@/components/MobileNav";
-import { navItems, siteConfig } from "@/config/site";
+import { allNavItems, languageNavItems, navItems, siteConfig } from "@/config/site";
 
 export function Header() {
   return (
@@ -17,8 +17,8 @@ export function Header() {
           </span>
           <span>{siteConfig.name}</span>
         </Link>
-        <DesktopNav items={navItems} />
-        <MobileNav items={navItems} />
+        <DesktopNav items={navItems} languageItems={languageNavItems} />
+        <MobileNav items={allNavItems} />
       </div>
     </header>
   );

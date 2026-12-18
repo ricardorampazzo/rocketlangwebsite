@@ -41,6 +41,144 @@ export interface ContentSection {
   };
 }
 
+export type CourseLanguage = "spanish" | "french" | "german";
+
+export interface LearningPath {
+  id: string;
+  title: string;
+  summary: string;
+  pros: string[];
+  cons: string[];
+}
+
+/**
+ * Package figures are strings so an unconfirmed value can be left empty.
+ * The page then shows the safe fallback message instead of a number.
+ */
+export interface CoursePackage {
+  name: string;
+  lessonHours: string;
+  audioLessons: string;
+  languageLessons: string;
+  cultureLessons: string;
+  practiceConversations: string;
+  voicePhrases: string;
+  listPrice: string;
+  sourceIds: string[];
+}
+
+/** A file in /public. width and height are the file's real pixel size, read from the file. */
+export interface MediaImage {
+  src: string;
+  alt: string;
+  width: number;
+  height: number;
+}
+
+export interface FeatureCard {
+  title: string;
+  /** One or two sentences, based only on facts already verified for the page. */
+  description: string;
+  image: MediaImage;
+}
+
+export interface LanguagePageMedia {
+  video: {
+    src: string;
+    poster: string;
+    caption: string;
+    width: number;
+    height: number;
+    /** ISO 8601 duration of the actual file, e.g. "PT28S". */
+    duration: string;
+    /** ISO date the screens were recorded. */
+    recordedAt: string;
+  };
+  /** Shown next to the levels and pricing table. */
+  levelsImage: MediaImage;
+  /** Shown in "How the course is organized". */
+  dashboardImage: MediaImage;
+  /** "What the course includes" cards, in display order. */
+  features: FeatureCard[];
+}
+
+export interface LanguagePageContent {
+  language: CourseLanguage;
+  languageName: string;
+  courseName: string;
+  path: string;
+  navLabel: string;
+  meta: { title: string; description: string };
+  verifiedAt: string;
+  displayVerifiedAt: string;
+  independentNotice: string;
+  hero: {
+    eyebrow: string;
+    title: string;
+    subtitle: string;
+    primaryCta: string;
+    secondaryCta: string;
+    destinationNote: string;
+    sourceIds: string[];
+  };
+  paths: {
+    title: string;
+    introduction: string;
+    items: LearningPath[];
+    note: string;
+  };
+  structured: {
+    title: string;
+    paragraphs: string[];
+    points: { title: string; description: string }[];
+    languageNote: string;
+    caveat: string;
+  };
+  media: LanguagePageMedia;
+  /**
+   * The site owner's own first impressions of the course. Empty by default; when empty the
+   * section is not rendered. Only the site owner writes this field.
+   */
+  firstImpressions: string;
+  organization: {
+    title: string;
+    paragraphs: string[];
+  };
+  includes: {
+    title: string;
+    introduction: string;
+    /** Course facts that the screenshots do not show (voices, trial, payment). */
+    items: FactualItem[];
+    screenshotCredit: string;
+    rating?: FactualItem;
+    ratingNote: string;
+  };
+  pricing: {
+    title: string;
+    introduction: string;
+    packages: CoursePackage[];
+    notes: string[];
+    ctaSupportText: string;
+    sourceIds: string[];
+  };
+  fit: {
+    title: string;
+    goodFitTitle: string;
+    goodFit: string[];
+    notFitTitle: string;
+    notFit: string[];
+    note: string;
+  };
+  faq: Required<FaqItem>[];
+  finalCta: {
+    title: string;
+    paragraph: string;
+    sourceIds: string[];
+  };
+  sourcesIntro: string;
+  sources: OfficialSource[];
+}
+
 export interface RocketLanguagesContent {
   lastVerifiedAt: string;
   displayVerifiedAt: string;

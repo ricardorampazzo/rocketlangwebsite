@@ -1,3 +1,5 @@
+import type { CourseLanguage } from "@/types/content";
+
 export const OFFICIAL_ROCKET_SOURCES = {
   homepage: "https://www.rocketlanguages.com/",
   help: "https://www.rocketlanguages.com/help",
@@ -23,21 +25,74 @@ export const rocketConfig = {
   displayVerifiedAt: "July 31, 2026",
   gaId: process.env.NEXT_PUBLIC_GA_ID || "",
   gtmId: process.env.NEXT_PUBLIC_GTM_ID || "",
+  googleAdsId: process.env.NEXT_PUBLIC_GOOGLE_ADS_ID || "",
+  googleAdsCtaLabel: process.env.NEXT_PUBLIC_GOOGLE_ADS_CTA_LABEL || "",
+};
+
+/**
+ * Per-language link settings.
+ * - tidCode: language part of the ClickBank tracking ID (tid).
+ * - affiliateUrl: language-specific affiliate link; falls back to the generic one when empty.
+ * - official*Url: used only while affiliate mode is off or no affiliate link is configured.
+ *
+ * The env vars must be referenced by their full literal name so Next.js can inline them.
+ */
+export const languageLinks: Record<
+  CourseLanguage,
+  { tidCode: string; affiliateUrl: string; officialCourseUrl: string; officialPricingUrl: string }
+> = {
+  spanish: {
+    tidCode: "es",
+    affiliateUrl: process.env.NEXT_PUBLIC_ROCKET_AFFILIATE_URL_SPANISH || "",
+    officialCourseUrl: "https://www.rocketlanguages.com/spanish",
+    officialPricingUrl: "https://www.rocketlanguages.com/pricing?language=spanish",
+  },
+  french: {
+    tidCode: "fr",
+    affiliateUrl: process.env.NEXT_PUBLIC_ROCKET_AFFILIATE_URL_FRENCH || "",
+    officialCourseUrl: "https://www.rocketlanguages.com/french",
+    officialPricingUrl: "https://www.rocketlanguages.com/pricing?language=french",
+  },
+  // German has no landing page yet. These two official URLs follow the same pattern as the
+  // Spanish and French ones and must be opened and checked when the German page is added.
+  german: {
+    tidCode: "de",
+    affiliateUrl: process.env.NEXT_PUBLIC_ROCKET_AFFILIATE_URL_GERMAN || "",
+    officialCourseUrl: "https://www.rocketlanguages.com/german",
+    officialPricingUrl: "https://www.rocketlanguages.com/pricing?language=german",
+  },
 };
 
 export type RocketCtaVariant = "free-trial" | "pricing" | "provider" | "refund";
 
-export function getRocketUrl(variant: RocketCtaVariant) {
-  if (rocketConfig.affiliateMode && rocketConfig.affiliateUrl) {
-    return rocketConfig.affiliateUrl;
+/** Affiliate link for a CTA, or "" when the CTA should point to an official page. */
+export function getAffiliateUrl(variant: RocketCtaVariant, language?: CourseLanguage) {
+  // The refund-policy CTA always opens the official policy, never an affiliate link.
+  if (!rocketConfig.affiliateMode || variant === "refund") {
+    return "";
+  }
+
+  return (language && languageLinks[language].affiliateUrl) || rocketConfig.affiliateUrl;
+}
+
+export function getRocketUrl(variant: RocketCtaVariant, language?: CourseLanguage) {
+  if (variant === "refund") {
+    return rocketConfig.officialRefundPolicyUrl;
+  }
+
+  const affiliateUrl = getAffiliateUrl(variant, language);
+  if (affiliateUrl) {
+    return affiliateUrl;
+  }
+
+  if (language) {
+    return variant === "pricing"
+      ? languageLinks[language].officialPricingUrl
+      : languageLinks[language].officialCourseUrl;
   }
 
   if (variant === "pricing") {
     return rocketConfig.officialPricingUrl;
-  }
-
-  if (variant === "refund") {
-    return rocketConfig.officialRefundPolicyUrl;
   }
 
   if (variant === "free-trial") {
@@ -57,4 +112,22 @@ export function getRocketRel(variant: RocketCtaVariant) {
 
 export function analyticsConfigured() {
   return Boolean(rocketConfig.gaId || rocketConfig.gtmId);
+}
+
+export function googleAdsConfigured() {
+  return Boolean(rocketConfig.googleAdsId);
+}
+
+/** True when any Google tag (Analytics, Tag Manager or Ads) is configured. */
+export function trackingConfigured() {
+  return analyticsConfigured() || googleAdsConfigured();
+}
+
+/** `send_to` value for the Google Ads CTA-click conversion, or "" when not configured. */
+export function getAdsConversionTarget() {
+  if (!rocketConfig.googleAdsId || !rocketConfig.googleAdsCtaLabel) {
+    return "";
+  }
+
+  return `${rocketConfig.googleAdsId}/${rocketConfig.googleAdsCtaLabel}`;
 }
