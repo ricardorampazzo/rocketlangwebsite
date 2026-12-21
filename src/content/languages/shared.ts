@@ -189,7 +189,7 @@ export function comparisonRows(): { label: string; cells: ComparisonCell[] }[] {
 }
 
 /** "2026-12-18" -> "December 2026" */
-function monthYear(isoDate: string) {
+export function monthYear(isoDate: string) {
   const [year, month] = isoDate.split("-").map(Number);
   const months = [
     "January", "February", "March", "April", "May", "June",

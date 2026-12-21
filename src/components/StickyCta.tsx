@@ -21,6 +21,7 @@ export function StickyCta({
   language,
   label,
   location,
+  creative,
 }: {
   /** Element around the hero button. */
   heroAnchorId: string;
@@ -29,6 +30,8 @@ export function StickyCta({
   language: CourseLanguage;
   label: string;
   location: string;
+  /** Page variant sent as `creative`, e.g. "try-spanish". */
+  creative?: string;
 }) {
   const [visible, setVisible] = useState(false);
   const [dismissed, setDismissed] = useState(false);
@@ -121,6 +124,7 @@ export function StickyCta({
             label={label}
             location={location}
             placement="sticky"
+            creative={creative}
             className="flex min-h-11 w-full items-center justify-center rounded-md bg-teal-700 px-4 py-2 text-center text-sm font-semibold text-white shadow-sm hover:bg-teal-800"
           />
           <p className="mt-1 text-center text-[11px] leading-4 text-slate-600">

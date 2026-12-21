@@ -25,6 +25,7 @@ export function RocketCta({
   location,
   language,
   placement,
+  creative,
   className,
 }: {
   variant: RocketCtaVariant;
@@ -36,6 +37,8 @@ export function RocketCta({
    * used before leaving, if any (e.g. "features").
    */
   placement?: string;
+  /** Page variant sent as `creative` (e.g. "try-spanish"). Without it, utm_content is used. */
+  creative?: string;
   /** Replaces the default button classes. */
   className?: string;
 }) {
@@ -54,7 +57,11 @@ export function RocketCta({
       }
 
       const stored = readSessionParams();
-      const session = placement ? { ...stored, placement } : stored;
+      const session = {
+        ...stored,
+        ...(placement ? { placement } : {}),
+        ...(creative ? { creative } : {}),
+      };
       return buildAffiliateHref(href, session, buildTid(tidCode, session.campaign));
     },
     () => href,
@@ -86,6 +93,7 @@ export function RocketCta({
       location,
       utm_params: readSessionParams().utm,
       placement: placement || readSessionParams().placement,
+      creative: creative || undefined,
       clicked_at: new Date().toISOString(),
       affiliate_mode: rocketConfig.affiliateMode,
     });

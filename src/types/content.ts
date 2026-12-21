@@ -203,6 +203,38 @@ export interface LanguagePageContent {
   sources: OfficialSource[];
 }
 
+/** Short page for ad traffic only (/try-spanish, ...). Not indexed, not in the menu. */
+export interface PresellPageContent {
+  language: CourseLanguage;
+  languageName: string;
+  courseName: string;
+  /** "/try-spanish" */
+  path: string;
+  /** The full guide for the same language, e.g. "/learn-spanish". */
+  guidePath: string;
+  /** Sent as `creative` on every affiliate link of the page, e.g. "try-spanish". */
+  creative: string;
+  verifiedAt: string;
+  meta: { title: string; description: string };
+  ogImage: MediaImage;
+  hero: {
+    title: string;
+    subtitle: string;
+    cta: string;
+    /** Where the affiliate button really goes. */
+    destinationNote: string;
+  };
+  video: LanguagePageMedia["video"];
+  reasons: { title: string; items: FeatureCard[] };
+  steps: { title: string; items: string[] };
+  priceLine: string;
+  notFor: { title: string; items: string[] };
+  faq: Required<FaqItem>[];
+  finalCta: { title: string; paragraph: string };
+  guideLink: { text: string; label: string };
+  independentNotice: string;
+}
+
 export interface RocketLanguagesContent {
   lastVerifiedAt: string;
   displayVerifiedAt: string;

@@ -86,6 +86,14 @@ export default function PrivacyPolicyPage() {
           led to it. None of these values contains your name, email address or other contact
           details.
         </p>
+        <p className="mt-4 max-w-3xl text-sm leading-6 text-slate-700">
+          The ad click identifier is passed to ClickBank, the payment partner for these sales, to
+          attribute sales and measure campaigns. When a sale reported by ClickBank carries that
+          identifier, this website may upload the identifier, the time of the sale and the
+          commission earned to Google Ads as an offline conversion, so the advertising account
+          can tell which ads led to sales. ClickBank does not share the buyer&apos;s name or
+          contact details for this purpose, and none are sent to Google Ads.
+        </p>
       </Section>
       <Section title="External Links" tone="mint">
         <p className="max-w-3xl text-sm leading-6 text-slate-700">

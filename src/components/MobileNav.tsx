@@ -3,11 +3,17 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
+import { isPresellPath } from "@/lib/presell";
 import type { NavItem } from "@/types/content";
 
 export function MobileNav({ items }: { items: NavItem[] }) {
   const [open, setOpen] = useState(false);
   const pathname = usePathname();
+
+  // Ad presells show only the logo, so visitors are not pulled away from the page.
+  if (isPresellPath(pathname)) {
+    return null;
+  }
 
   return (
     <div className="lg:hidden">

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
+import { isPresellPath } from "@/lib/presell";
 import type { NavItem } from "@/types/content";
 
 const linkClass = (active: boolean) =>
@@ -89,6 +90,11 @@ export function DesktopNav({
 }) {
   const pathname = usePathname();
   const [first, ...rest] = items;
+
+  // Ad presells show only the logo, so visitors are not pulled away from the page.
+  if (isPresellPath(pathname)) {
+    return null;
+  }
 
   const renderLink = (item: NavItem) => {
     const active = pathname === item.href;
