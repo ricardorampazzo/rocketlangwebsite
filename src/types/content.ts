@@ -96,6 +96,8 @@ export interface LanguagePageMedia {
     /** ISO date the screens were recorded. */
     recordedAt: string;
   };
+  /** Share image (og:image), JPEG 1200x630, made by `npm run posters`. */
+  shareImage: MediaImage;
   /** Shown next to the levels and pricing table. */
   levelsImage: MediaImage;
   /** Shown in "How the course is organized". */

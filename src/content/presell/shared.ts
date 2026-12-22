@@ -53,12 +53,8 @@ export function buildPresellPage(guide: LanguagePageContent, input: PresellInput
     creative,
     verifiedAt: guide.verifiedAt,
     meta: input.meta,
-    ogImage: {
-      src: guide.media.video.poster,
-      alt: `${course} course tour`,
-      width: guide.media.video.width,
-      height: guide.media.video.height,
-    },
+    // Same share image as the guide.
+    ogImage: guide.media.shareImage,
     hero: {
       title: `Start Speaking ${lang} as an Adult, With a Course You Can Try Free`,
       subtitle: `${course} combines podcast-style audio lessons of about 20 minutes, role-play with voice recognition from the first lesson, and grammar explained in English.`,

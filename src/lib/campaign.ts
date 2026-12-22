@@ -2,8 +2,6 @@ import { appendSessionUtm } from "@/lib/utm";
 
 const UTM_STORAGE_KEY = "site_utm_params";
 const CAMPAIGN_STORAGE_KEY = "site_campaign_params";
-const PLACEMENT_STORAGE_KEY = "site_cta_placement";
-const SESSION_CHANGE_EVENT = "site-session-params-change";
 
 /** ClickBank accepts at most 24 letters and digits in a tracking ID. */
 const TID_MAX_LENGTH = 24;
@@ -20,19 +18,17 @@ export interface CampaignParams {
 export interface SessionParams {
   utm: Record<string, string>;
   campaign: CampaignParams;
-  /**
-   * Page block whose in-page button the visitor used before leaving, e.g. "features".
-   * Sent on the affiliate link as `ad`. Empty when none.
-   */
+  /** Button position sent as `ad` (hero, mid, final, sticky...). Set by each button. */
   placement: string;
   /**
-   * Page variant sent as `creative`, e.g. "try-spanish" on the ad presells. When empty,
-   * `creative` falls back to utm_content.
+   * Page sent as `creative` (guide-spanish, try-spanish, home...). Set by each button; when
+   * empty, `creative` falls back to utm_content.
    */
   creative?: string;
 }
 
-const emptySession: SessionParams = {
+/** Session before anything is known: what the static HTML is rendered with. */
+export const emptySession: SessionParams = {
   utm: {},
   campaign: { cc: "", cmp: "", clickId: "" },
   placement: "",
@@ -40,41 +36,6 @@ const emptySession: SessionParams = {
 
 /** Google Ads click-ID parameters, in order of preference. */
 const CLICK_ID_PARAMS = ["gclid", "gbraid", "wbraid"];
-
-/** Kept in memory too, in case session storage is unavailable. */
-let memoryPlacement = "";
-
-export function sanitizePlacement(value: string) {
-  return value.replace(/[^a-zA-Z0-9-]/g, "").toLowerCase().slice(0, 32);
-}
-
-/**
- * Records which page block sent the visitor on, e.g. "features" for the button after the
- * feature cards. Affiliate links rendered on the page update to carry it as `ad=<placement>`.
- */
-export function setCtaPlacement(placement: string) {
-  memoryPlacement = sanitizePlacement(placement);
-  try {
-    window.sessionStorage.setItem(PLACEMENT_STORAGE_KEY, memoryPlacement);
-  } catch {
-    // Storage unavailable: the in-memory value still applies on this page.
-  }
-  window.dispatchEvent(new Event(SESSION_CHANGE_EVENT));
-}
-
-/** Lets components re-read the session parameters when the placement changes. */
-export function subscribeToSessionParams(onChange: () => void) {
-  window.addEventListener(SESSION_CHANGE_EVENT, onChange);
-  return () => window.removeEventListener(SESSION_CHANGE_EVENT, onChange);
-}
-
-function readPlacement() {
-  try {
-    return sanitizePlacement(window.sessionStorage.getItem(PLACEMENT_STORAGE_KEY) || memoryPlacement);
-  } catch {
-    return memoryPlacement;
-  }
-}
 
 export function sanitizeCountry(value: string) {
   const letters = value.replace(/[^a-zA-Z]/g, "").toUpperCase();
@@ -148,7 +109,7 @@ export function readSessionParams(): SessionParams {
       cmp: cmp || sanitizeCampaign(campaign.cmp),
       clickId: clickId || sanitizeClickId(campaign.clickId || ""),
     },
-    placement: readPlacement(),
+    placement: "",
   };
 }
 
@@ -178,8 +139,8 @@ export function persistSessionParams() {
  *
  * - traffic_source: utm_source, or "googleAds" when the visit came with a Google click ID
  * - campaign: the `cmp` entry parameter, or utm_campaign
- * - creative: the page variant (e.g. "try-spanish") or, without one, utm_content
- * - ad: the page block the visitor used before leaving (e.g. "features")
+ * - creative: the page the button is on (guide-spanish, try-spanish, home...)
+ * - ad: the position of the button that was clicked (hero, mid, final, sticky...)
  * - extclid: the Google click ID (gclid, gbraid or wbraid)
  */
 export function buildClickBankParams(session: SessionParams): Record<string, string> {
