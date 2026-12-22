@@ -44,7 +44,7 @@ export function CookieConsent({
       {choice ? (
         <button
           type="button"
-          className="fixed bottom-4 left-4 z-40 rounded-md border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-800 shadow"
+          className="cookie-settings-button fixed bottom-4 left-4 z-40 rounded-md border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-800 shadow"
           onClick={() => {
             window.localStorage.removeItem(CONSENT_STORAGE_KEY);
             setChoice(null);

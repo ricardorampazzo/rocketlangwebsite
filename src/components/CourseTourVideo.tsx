@@ -12,12 +12,14 @@ function subscribeToReducedMotion(onChange: () => void) {
 
 /**
  * Short silent tour of the course. It plays by itself, muted and looped, only while it is on
- * screen, so the 2-3 MB file is not downloaded before the visitor scrolls near it. With
- * "reduce motion" turned on it never starts by itself: the poster stays up with a play button.
+ * screen. With preload="none" only the poster loads before that; phones get the 854x480 file
+ * (about 1 MB) through <source media>. With "reduce motion" turned on it never starts by
+ * itself: the poster stays up with a play button.
  * The markup never carries the autoplay attribute, so nothing plays before this check runs.
  */
 export function CourseTourVideo({
   src,
+  mobileSrc,
   poster,
   caption,
   width,
@@ -25,6 +27,8 @@ export function CourseTourVideo({
   label,
 }: {
   src: string;
+  /** Lighter file used on screens up to 767 px wide. */
+  mobileSrc?: string;
   poster: string;
   caption: string;
   width: number;
@@ -94,7 +98,8 @@ export function CourseTourVideo({
           muted
           loop
           playsInline
-          preload="metadata"
+          // Nothing but the poster loads until the video is on screen and play() is called.
+          preload="none"
           disablePictureInPicture
           controls={showControls}
           controlsList="nodownload noplaybackrate noremoteplayback"
@@ -108,6 +113,9 @@ export function CourseTourVideo({
             }
           }}
         >
+          {mobileSrc ? (
+            <source src={mobileSrc} type="video/mp4" media="(max-width: 767px)" />
+          ) : null}
           <source src={src} type="video/mp4" />
         </video>
         {showPlayButton ? (

@@ -19,7 +19,7 @@ export const frenchPage = buildLanguagePage({
     subtitle:
       "There is no single best method, only the best fit for your goal. This guide compares the four main ways adults learn French online and shows where a structured French course makes the most sense.",
   },
-  primaryCta: "Start the Free French Lessons",
+  primaryCta: "Try Rocket French Free",
   secondaryCta: "See Rocket French Levels and Pricing",
   languageNote:
     "French shares a large amount of vocabulary with English, which makes reading approachable early on. Listening and speaking are usually harder: many written letters are silent, words run together in speech and the nasal vowels have no close English equivalent. That gap between written and spoken French is the main reason guided audio and pronunciation practice are worth having from the beginning.",
@@ -65,6 +65,7 @@ export const frenchPage = buildLanguagePage({
     // Sizes read from the files on 2026-12-18. Do not edit or recompress the files.
     video: {
       src: "/videos/rocket-french-tour.mp4",
+      mobileSrc: "/videos/rocket-french-tour-480.mp4",
       poster: "/videos/rocket-french-tour-poster.jpg",
       caption:
         "A 30-second look inside Rocket French Level 1. Screens recorded from a member account, December 2026.",

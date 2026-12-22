@@ -25,6 +25,11 @@ export interface SessionParams {
    * Sent on the affiliate link as `ad`. Empty when none.
    */
   placement: string;
+  /**
+   * Page variant sent as `creative`, e.g. "try-spanish" on the ad presells. When empty,
+   * `creative` falls back to utm_content.
+   */
+  creative?: string;
 }
 
 const emptySession: SessionParams = {
@@ -173,7 +178,7 @@ export function persistSessionParams() {
  *
  * - traffic_source: utm_source, or "googleAds" when the visit came with a Google click ID
  * - campaign: the `cmp` entry parameter, or utm_campaign
- * - creative: utm_content
+ * - creative: the page variant (e.g. "try-spanish") or, without one, utm_content
  * - ad: the page block the visitor used before leaving (e.g. "features")
  * - extclid: the Google click ID (gclid, gbraid or wbraid)
  */
@@ -182,7 +187,7 @@ export function buildClickBankParams(session: SessionParams): Record<string, str
   const values: Record<string, string> = {
     traffic_source: sanitizeClickBankValue(source, 100),
     campaign: sanitizeClickBankValue(session.campaign.cmp || session.utm.utm_campaign || "", 100),
-    creative: sanitizeClickBankValue(session.utm.utm_content || "", 150),
+    creative: sanitizeClickBankValue(session.creative || session.utm.utm_content || "", 150),
     ad: sanitizeClickBankValue(session.placement, 150),
     extclid: sanitizeClickId(session.campaign.clickId),
   };

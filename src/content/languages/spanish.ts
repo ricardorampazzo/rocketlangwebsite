@@ -19,7 +19,7 @@ export const spanishPage = buildLanguagePage({
     subtitle:
       "There is no single best method, only the best fit for your goal. This guide compares the four main ways adults learn Spanish online and shows where a structured course with beginner lessons makes the most sense.",
   },
-  primaryCta: "Start the Free Spanish Lessons",
+  primaryCta: "Try Rocket Spanish Free",
   secondaryCta: "See Rocket Spanish Levels and Pricing",
   languageNote:
     "Spanish is one of the more approachable languages for English speakers: the spelling is consistent and a lot of the vocabulary looks familiar. What usually slows adults down is the verb endings, the two different verbs for \"to be\" and keeping up with speech at natural speed. Those are hard to absorb from word-matching exercises alone, and easier with guided listening and speaking practice.",
@@ -65,6 +65,7 @@ export const spanishPage = buildLanguagePage({
     // Sizes read from the files on 2026-12-18. Do not edit or recompress the files.
     video: {
       src: "/videos/rocket-spanish-tour.mp4",
+      mobileSrc: "/videos/rocket-spanish-tour-480.mp4",
       poster: "/videos/rocket-spanish-tour-poster.jpg",
       caption:
         "A 30-second look inside Rocket Spanish Level 1. Screens recorded from a member account, December 2026.",

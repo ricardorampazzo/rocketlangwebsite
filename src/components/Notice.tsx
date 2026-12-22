@@ -32,14 +32,17 @@ export function AffiliateDisclosureNotice() {
 }
 
 /**
- * Short note placed directly under a call-to-action button: says the site is independent
- * and, in affiliate mode, that the button is an affiliate link.
+ * One short line placed directly under an affiliate button. The full independence notice and
+ * the full disclosure stay at the end of the page and in the footer.
  */
-export function CtaDisclosure() {
+export function CtaDisclosure({ className = "" }: { className?: string }) {
+  if (!affiliateConfig.affiliateMode) {
+    return null;
+  }
+
   return (
-    <p className="max-w-xl text-xs leading-5 text-slate-600">
-      {affiliateConfig.affiliateMode ? `${affiliateDisclosureShort} ` : null}
-      This is an independent guide, not the Rocket Languages website.{" "}
+    <p className={`max-w-xl text-xs leading-5 text-slate-600 ${className}`}>
+      {affiliateDisclosureShort}{" "}
       <Link href="/affiliate-disclosure" className="font-semibold text-teal-800 underline">
         Disclosure
       </Link>

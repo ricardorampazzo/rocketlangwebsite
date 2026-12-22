@@ -68,6 +68,11 @@ body {
   letter-spacing: 0;
 }
 
+/* Keeps the fixed "Cookie settings" button above the mobile sticky call-to-action bar. */
+html[data-sticky-cta="on"] .cookie-settings-button {
+  bottom: 6.5rem;
+}
+
 .skip-link {
   position: absolute;
   left: 1rem;

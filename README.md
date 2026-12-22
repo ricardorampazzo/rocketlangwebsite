@@ -64,7 +64,7 @@ Em desenvolvimento, sem `.env.local`, o modo afiliado fica desligado (`NEXT_PUBL
 ```text
 src/
   app/                 rotas, páginas, sitemap, robots e 404
-  app/[languagePage]/  rota única das landing pages por idioma (/learn-spanish, /learn-french)
+  app/[slug]/          rota dos guias (/learn-*) e das presells de anúncio (/try-*)
   components/          componentes reutilizáveis
   config/              nome do site, URLs, modo afiliado e metadados
   content/             conteúdo editorial centralizado
@@ -76,7 +76,7 @@ public/                imagem autoral usada no hero
 
 ## Edição de conteúdo
 
-- Conteúdo geral da home: `src/content/home.ts`
+- Home (hub com os guias por idioma): `src/content/home.ts`
 - Guia de aprendizado online: `src/content/learning-guide.ts`
 - Dados da Rocket Languages: `src/content/rocket-languages.ts`
 - Políticas e critérios editoriais: `src/content/legal.ts`
@@ -86,7 +86,7 @@ Não inclua preços, idiomas disponíveis, recursos, datas ou políticas sem fon
 
 ## Landing pages por idioma (tráfego pago)
 
-As rotas `/learn-spanish` e `/learn-french` são geradas a partir de `src/content/languages`. O template é `src/components/LanguageLandingPage.tsx` e a rota é `src/app/[languagePage]/page.tsx`; nenhum dos dois tem texto específico de idioma.
+As rotas `/learn-spanish` e `/learn-french` são geradas a partir de `src/content/languages`. O template é `src/components/LanguageLandingPage.tsx` e a rota é `src/app/[slug]/page.tsx`; nenhum dos dois tem texto específico de idioma.
 
 - `shared.ts`: textos comuns a todos os idiomas (comparação dos caminhos, fatos comuns do curso, FAQ) e a função `buildLanguagePage`.
 - `spanish.ts` / `french.ts`: somente o que muda por idioma (título, nota, vozes, avaliação, pacotes e preços), com a data de verificação.
@@ -115,7 +115,20 @@ O vídeo toca sozinho, sem som e em loop, só enquanto está na tela. Com "reduz
 
 `firstImpressions` fica vazio por padrão e a seção não aparece. Quando preenchido (parágrafos separados por linha em branco), vira a seção "First Impressions From the Site Owner", com o aviso de que é opinião pessoal.
 
-O botão secundário do hero ("See Rocket ... Levels and Pricing") é uma âncora para a tabela de níveis e preços da própria página. Só o botão "Start the Free ... Lessons" sai do site, porque o link de afiliado leva ao cadastro do teste grátis.
+O botão secundário do hero ("See Rocket ... Levels and Pricing") é uma âncora para a tabela de níveis e preços da própria página.
+
+O link de afiliado da ClickBank abre a **página inicial** da Rocket Languages, não o curso do idioma. O texto ao lado dos botões (`hero.destinationNote`) diz isso ("Opens the Rocket Languages website. Choose Spanish there…"); nenhum texto pode prometer que o clique leva direto ao curso.
+
+Estrutura da página, pensada para o celular:
+
+- Hero com "Updated <mês> <ano> · Independent guide" abaixo do H1 (calculado a partir de `verifiedAt`).
+- "In short": para quem é, teste grátis e preço inicial (lido do primeiro pacote), com âncoras para Prices, Who it suits e FAQ.
+- Comparação dos quatro caminhos em tabela (✓ / ~ / ✗); no celular a tabela rola de lado dentro do próprio bloco. Os prós e contras completos ficam num `<details>` fechado.
+- "Why a structured course": primeiro parágrafo e os três cards visíveis, o resto num "Read more". O aviso de que nenhum curso garante fluência continua visível.
+- "How the Course Is Organized" vem depois da tabela de preços, para os preços começarem antes da metade da página no celular.
+- Barra fixa no celular (`StickyCta`, < 768 px): aparece quando o botão do hero sai da tela, some quando o CTA final aparece, espera o banner de cookies ser respondido e pode ser fechada (fica fechada na sessão). O link sai com `ad=sticky`.
+- Vídeo: `preload="none"` e play só quando entra na tela; no celular usa `media.video.mobileSrc` (854x480), no desktop o arquivo completo.
+- Perto dos botões fica só a linha curta de afiliado; o aviso completo de site independente e o disclosure completo ficam no fim da página e no rodapé. Só o botão "Start the Free ... Lessons" sai do site, porque o link de afiliado leva ao cadastro do teste grátis.
 
 ## Adição de fontes
 
@@ -146,6 +159,15 @@ Não altere páginas manualmente para trocar o destino dos CTAs.
 
 `getRocketUrl(variant, language?)` escolhe o destino: link do idioma, senão o genérico, senão a página oficial. O CTA da política de reembolso sempre abre a política oficial, nunca o link de afiliado.
 
+## Presells de anúncio (`/try-spanish`, `/try-french`)
+
+Páginas curtas só para quem chega pelo Google Ads, para testar contra os guias longos. Usam a mesma rota dinâmica dos guias (`src/app/[slug]/page.tsx`), o template `src/components/PresellPage.tsx` e o conteúdo de `src/content/presell/<idioma>.ts`.
+
+- Todos os fatos (preço inicial, teste grátis, formato das aulas, respostas do FAQ) vêm do guia do mesmo idioma, que guarda os dados verificados e as fontes. O arquivo da presell só define rota, rótulo do botão, title/description e quais prints usar.
+- `noindex, follow`, fora do `sitemap.xml` e fora do menu. O cabeçalho mostra só o logo (o menu some em qualquer caminho que comece com `/try-`); o rodapé continua completo.
+- Os links de afiliado saem com `creative=try-<idioma>` e `ad=hero`, `steps`, `final` ou `sticky`, além de `tid`, `traffic_source`, `campaign` e `extclid`.
+- Para adicionar alemão: crie `src/content/presell/german.ts` (copie o de espanhol) depois que o guia `/learn-german` existir, e inclua em `src/content/presell/index.ts`.
+
 ## Rastreio da ClickBank (`tid` e parâmetros de afiliado)
 
 Com o modo afiliado ativo, todo link de afiliado sai com o parâmetro `tid`, que aparece nos relatórios de vendas da ClickBank. O formato é `<idioma><país><campanha>`, só letras e números, no máximo 24 caracteres:
@@ -162,11 +184,39 @@ Além do `tid`, o link leva os parâmetros de afiliado da ClickBank ([Affiliate 
 |---|---|
 | `traffic_source` | `utm_source` da URL de entrada; sem ele, `googleAds` quando a visita veio com um ID de clique do Google |
 | `campaign` | `cmp` da URL de entrada; sem ele, `utm_campaign` |
-| `creative` | `utm_content` |
-| `ad` | posição na página: `features` depois que a pessoa usa o botão "See Rocket ... Levels and Pricing" abaixo dos cards |
+| `creative` | `try-<idioma>` nas presells; nas outras páginas, `utm_content` |
+| `ad` | posição na página: `sticky` no botão da barra fixa do celular; `features` depois que a pessoa usa o botão "See Rocket ... Levels and Pricing" abaixo dos cards |
 | `extclid` | ID de clique do Google Ads (`gclid`, ou `gbraid` / `wbraid`), que o Google adiciona sozinho com a marcação automática |
 
 Os valores são limpos para os caracteres que a ClickBank aceita (letras, números, espaço, `_`, `-`, `+`) e cortados no tamanho máximo de cada parâmetro. Os dois parâmetros ficam no `sessionStorage` junto com os UTMs, então continuam valendo se a pessoa navegar para outra página antes de clicar. Se o link configurado já tiver um `tid`, ele é substituído.
+
+## Conversão offline no Google Ads
+
+As vendas da ClickBank voltam para o Google Ads como conversões offline, ligadas ao clique pelo `gclid` que o site envia no parâmetro `extclid`. O caminho atual é gratuito e manual: exportar da ClickBank, converter e subir um CSV.
+
+1. **Criar a ação de conversão (uma vez).** No Google Ads, em Metas → Conversões → Nova ação de conversão → Importar → "Rastrear conversões de cliques" (importação de cliques). Nome **"ClickBank Sale"** (tem que ser idêntico ao do arquivo), categoria **Compra**, **valor variável** (vem do arquivo), contagem **Uma**, janela de conversão de **90 dias**. A **marcação automática** (auto-tagging) da conta precisa estar ligada em Configurações da conta; sem ela os anúncios não recebem `gclid` e não há o que casar.
+2. **Exportar da ClickBank (uma vez por semana).** Nos relatórios de transações da ClickBank, exporte o período em CSV incluindo a coluna do parâmetro `extclid` (pode aparecer como "extclid" ou "Partner Click ID").
+3. **Converter.**
+
+   ```bash
+   node scripts/clickbank-to-google-ads.mjs caminho/da/exportacao.csv
+   ```
+
+   O script acha as colunas pelo nome (data, tipo da transação, comissão do afiliado e `extclid`), usa só as **vendas** com `extclid` preenchido, ignora reembolsos, chargebacks, rebills e testes, remove duplicadas e grava `out-google-ads/offline-conversions-AAAA-MM-DD.csv`. No fim mostra quantas linhas leu, quantas vendas tinham e não tinham `gclid` e quantos reembolsos ignorou. Se a exportação não tiver a coluna do `extclid`, ele para e lista as colunas encontradas.
+
+   O valor da conversão é a **comissão** do afiliado, em USD. O horário é convertido para `America/New_York`, o fuso declarado na primeira linha do arquivo. O script supõe que os horários da ClickBank estão no horário do Pacífico; se a sua exportação usar outro fuso, ajuste `CLICKBANK_TIMEZONE`.
+
+   Variáveis opcionais: `GADS_CONVERSION_NAME` (padrão `ClickBank Sale`), `CLICKBANK_TIMEZONE` (padrão `America/Los_Angeles`), `GADS_TIMEZONE` (padrão `America/New_York`), `GADS_OUTPUT_DIR` (padrão `out-google-ads`).
+4. **Subir no Google Ads.** Em Metas → Conversões → Uploads, envie o arquivo gerado. O Google só aceita cliques de até **90 dias** atrás, então suba pelo menos uma vez por semana.
+5. **Nunca faça commit** da pasta `out-google-ads/`: os arquivos têm IDs de clique. Ela está no `.gitignore`.
+
+Teste do script (usa o CSV fictício `scripts/fixtures/clickbank-sample.csv`, com `gclid` falsos):
+
+```bash
+npm test
+```
+
+**Plano B (não implementado):** se a exportação da ClickBank não trouxer o `extclid` por transação, o próximo passo é usar os **Postback Pixels** da ClickBank apontando para um endpoint próprio (por exemplo, um Worker na Cloudflare) que receba cada venda com o `extclid` e gere a conversão. Fica só documentado por enquanto.
 
 ## Ativação do modo afiliado
 

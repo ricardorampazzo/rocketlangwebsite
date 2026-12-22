@@ -24,11 +24,23 @@ export function RocketCta({
   label,
   location,
   language,
+  placement,
+  creative,
+  className,
 }: {
   variant: RocketCtaVariant;
   label: string;
   location: string;
   language?: CourseLanguage;
+  /**
+   * Fixed position sent as `ad` (e.g. "sticky"). Without it, `ad` is the block the visitor
+   * used before leaving, if any (e.g. "features").
+   */
+  placement?: string;
+  /** Page variant sent as `creative` (e.g. "try-spanish"). Without it, utm_content is used. */
+  creative?: string;
+  /** Replaces the default button classes. */
+  className?: string;
 }) {
   const href = getRocketUrl(variant, language);
   const rel = getRocketRel(variant);
@@ -44,7 +56,12 @@ export function RocketCta({
         return href;
       }
 
-      const session = readSessionParams();
+      const stored = readSessionParams();
+      const session = {
+        ...stored,
+        ...(placement ? { placement } : {}),
+        ...(creative ? { creative } : {}),
+      };
       return buildAffiliateHref(href, session, buildTid(tidCode, session.campaign));
     },
     () => href,
@@ -75,7 +92,8 @@ export function RocketCta({
       destination: finalHref,
       location,
       utm_params: readSessionParams().utm,
-      placement: readSessionParams().placement,
+      placement: placement || readSessionParams().placement,
+      creative: creative || undefined,
       clicked_at: new Date().toISOString(),
       affiliate_mode: rocketConfig.affiliateMode,
     });
@@ -92,7 +110,10 @@ export function RocketCta({
           handleClick();
         }
       }}
-      className="inline-flex min-h-12 items-center justify-center rounded-md bg-teal-700 px-5 py-3 text-center text-sm font-semibold text-white shadow-sm hover:bg-teal-800"
+      className={
+        className ??
+        "inline-flex min-h-12 items-center justify-center rounded-md bg-teal-700 px-5 py-3 text-center text-sm font-semibold text-white shadow-sm hover:bg-teal-800"
+      }
     >
       {label}
     </a>

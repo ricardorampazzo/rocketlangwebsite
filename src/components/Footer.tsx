@@ -4,8 +4,9 @@ import { allNavItems, legalNavItems, siteConfig } from "@/config/site";
 export function Footer() {
   return (
     <footer className="border-t border-slate-200 bg-slate-950 text-white">
-      <div className="mx-auto grid max-w-7xl gap-8 px-4 py-12 sm:px-6 lg:grid-cols-[1.4fr_1fr_1fr] lg:px-8">
-        <div>
+      <div className="mx-auto grid max-w-7xl grid-cols-2 gap-x-6 gap-y-8 px-4 py-10 sm:px-6 sm:py-12 lg:grid-cols-[1.4fr_1fr_1fr] lg:gap-8 lg:px-8">
+        {/* On phones the two link lists sit side by side under this block. */}
+        <div className="col-span-2 lg:col-span-1">
           <p className="text-lg font-semibold">{siteConfig.name}</p>
           <p className="mt-4 max-w-xl text-sm leading-6 text-slate-300">
             This independent website provides informational content about online
