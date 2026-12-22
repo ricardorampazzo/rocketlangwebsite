@@ -91,6 +91,11 @@ export interface LanguagePageMedia {
     caption: string;
     width: number;
     height: number;
+    /**
+     * Second where the course screens start. Before it the file has a title card, which the
+     * player skips on start and on every loop. Leave out to play from 0.
+     */
+    startAt?: number;
     /** ISO 8601 duration of the actual file, e.g. "PT28S". */
     duration: string;
     /** ISO date the screens were recorded. */

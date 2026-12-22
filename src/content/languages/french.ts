@@ -72,6 +72,8 @@ export const frenchPage = buildLanguagePage({
         "A 30-second look inside Rocket French Level 1. Screens recorded from a member account, December 2026.",
       width: 1280,
       height: 720,
+      // The title card runs 0-3 s and fades out by 3.75 s in both files (full and 480).
+      startAt: 4,
       duration: "PT32S",
       recordedAt: "2026-12-18",
     },

@@ -105,6 +105,7 @@ Um número não confirmado deve ficar como string vazia: a tabela mostra "See th
 Os arquivos ficam em `public/videos` e `public/screenshots` e não devem ser editados, recomprimidos nem renomeados. Cada arquivo de idioma tem um bloco `media`:
 
 - `video`: `src`, `poster`, `caption`, largura, altura e `duration` (duração real do arquivo, em ISO 8601). Usado no `CourseTourVideo` e no JSON-LD `VideoObject`.
+- `video.startAt`: segundo em que começam as telas do curso (hoje `4` nos dois idiomas). Os arquivos abrem com um card de título de 0 a 3 s, que some até 3,75 s; o player começa em `startAt` (fragmento `#t=4` nas fontes) e o loop volta para `startAt`, não para 0. Os arquivos não são cortados. Sem `startAt`, toca do 0 com o `loop` nativo.
 - `shareImage`: imagem de compartilhamento (`og:image`) do guia e da presell do idioma, JPEG 1200x630.
 
 As capas dos vídeos (`public/videos/rocket-<idioma>-tour-poster.webp`, 1280x720) e as imagens de compartilhamento (`public/og/learn-<idioma>.jpg`, 1200x630) são geradas a partir do print de Role Playing de cada idioma, centralizado sobre o fundo `#003049`, sem corte e sem nada desenhado por cima:

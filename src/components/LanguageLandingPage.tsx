@@ -322,6 +322,7 @@ export function LanguageLandingPage({ content }: { content: LanguagePageContent 
               caption={content.media.video.caption}
               width={content.media.video.width}
               height={content.media.video.height}
+              startAt={content.media.video.startAt}
               label={`${content.courseName} course tour`}
             />
           </div>

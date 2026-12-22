@@ -96,6 +96,7 @@ export function PresellPage({ content }: { content: PresellPageContent }) {
               caption={content.video.caption}
               width={content.video.width}
               height={content.video.height}
+              startAt={content.video.startAt}
               label={`${content.courseName} course tour`}
             />
           </div>
