@@ -252,12 +252,14 @@ O componente `RocketCta` passa a usar `rel="sponsored nofollow noopener"` e o di
 
 ## Analytics
 
-Analytics é opcional:
+A **Cloudflare Web Analytics** está ligada no painel da Cloudflare: a própria Cloudflare insere o script `static.cloudflareinsights.com/beacon.min.js` nas páginas. Não usa cookies nem local storage, por isso roda sem o banner de consentimento. O CSP (`security-headers.mjs`) libera esse script e o envio para `cloudflareinsights.com`; sem isso o navegador bloqueia o beacon e nada é contado. A política de privacidade cita esse serviço.
+
+O Google Analytics é opcional:
 
 - `NEXT_PUBLIC_GA_ID`
 - `NEXT_PUBLIC_GTM_ID`
 
-Se ambos estiverem vazios, nenhum script de analytics é carregado. Se algum estiver configurado, o banner de consentimento aparece e os scripts de analytics só carregam após aceite. O evento de clique externo é `outbound_provider_click`, enviado ao GA depois do aceite.
+Se ambos estiverem vazios, nenhum script do Google Analytics é carregado. Se algum estiver configurado, o banner de consentimento aparece e os scripts do Google só carregam após aceite. O evento de clique externo é `outbound_provider_click`, enviado ao GA depois do aceite.
 
 ## Google Ads
 

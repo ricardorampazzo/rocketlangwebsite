@@ -43,7 +43,13 @@ export default function PrivacyPolicyPage() {
         <p className="max-w-3xl text-sm leading-6 text-slate-700">
           {analyticsConfigured()
             ? "Optional analytics can be enabled only after the visitor accepts the consent banner. The visitor can reject analytics or reopen cookie settings later."
-            : "Analytics is not configured. No analytics scripts are loaded while analytics environment variables are empty."}
+            : "Google Analytics is not configured. No Google Analytics script is loaded while its environment variables are empty."}
+        </p>
+        <p className="mt-4 max-w-3xl text-sm leading-6 text-slate-700">
+          The website uses Cloudflare Web Analytics, from its hosting provider, to count page views
+          and measure how fast pages load. It does not set cookies or use local storage, and its
+          reports are aggregate: pages, referrers, countries, browsers, devices and load times. It
+          runs without the consent banner because it stores nothing on your device.
         </p>
         <p className="mt-4 max-w-3xl text-sm leading-6 text-slate-700">
           When analytics or advertising measurement is configured, the website stores the consent

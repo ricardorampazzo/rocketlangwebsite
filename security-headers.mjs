@@ -11,6 +11,12 @@
 // Google Analytics / Tag Manager.
 const analyticsHosts = ["https://www.googletagmanager.com", "https://www.google-analytics.com"];
 
+// Cloudflare Web Analytics, turned on in the Cloudflare dashboard: Cloudflare adds its beacon
+// script to every page. The beacon reports to /cdn-cgi/rum on this domain ('self') or to
+// cloudflareinsights.com. No cookies or local storage.
+const cloudflareAnalyticsScriptHosts = ["https://static.cloudflareinsights.com"];
+const cloudflareAnalyticsConnectHosts = ["https://cloudflareinsights.com"];
+
 // Google Ads conversion measurement (gtag.js with an AW- ID), including the cookieless
 // pings sent under Consent Mode while consent is denied.
 const adsScriptHosts = [
@@ -43,7 +49,7 @@ export function contentSecurityPolicy({ dev = false } = {}) {
 
   return [
     "default-src 'self'",
-    `script-src 'self' 'unsafe-inline' ${[...devScriptSources, ...analyticsHosts, ...adsScriptHosts].join(" ")}`,
+    `script-src 'self' 'unsafe-inline' ${[...devScriptSources, ...analyticsHosts, ...cloudflareAnalyticsScriptHosts, ...adsScriptHosts].join(" ")}`,
     "style-src 'self' 'unsafe-inline'",
     // "https:" already covers the Google Ads conversion pixels (googleadservices.com,
     // googleads.g.doubleclick.net, www.google.com, pagead2.googlesyndication.com).
@@ -51,7 +57,7 @@ export function contentSecurityPolicy({ dev = false } = {}) {
     "font-src 'self' data:",
     // Course tour videos are served from /public/videos.
     "media-src 'self'",
-    `connect-src 'self' ${[...analyticsHosts, ...adsConnectHosts].join(" ")}`,
+    `connect-src 'self' ${[...analyticsHosts, ...cloudflareAnalyticsConnectHosts, ...adsConnectHosts].join(" ")}`,
     `frame-src ${adsFrameHosts.join(" ")}`,
     "frame-ancestors 'none'",
     "base-uri 'self'",
