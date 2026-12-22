@@ -12,7 +12,10 @@ export const siteConfig = {
   defaultTitle: "Language Course Guide: The Best Way to Learn a Language as an Adult",
   defaultDescription:
     "An independent guide to learning a language as an adult: apps, tutors, structured courses and self-study compared honestly, with detailed guides for Spanish and French.",
-  shareImage: "/language-learning-hero.png",
+  /** Default share image (og:image), JPEG 1200x630. */
+  shareImage: "/og-image.jpg",
+  shareImageWidth: 1200,
+  shareImageHeight: 630,
   currentYear: new Date().getFullYear(),
   independenceNotice:
     "Independent website notice: This website is independently operated and is not owned or managed by Rocket Languages.",

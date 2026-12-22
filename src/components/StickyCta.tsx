@@ -30,8 +30,8 @@ export function StickyCta({
   language: CourseLanguage;
   label: string;
   location: string;
-  /** Page variant sent as `creative`, e.g. "try-spanish". */
-  creative?: string;
+  /** Page sent as `creative`, e.g. "guide-spanish" or "try-spanish". */
+  creative: string;
 }) {
   const [visible, setVisible] = useState(false);
   const [dismissed, setDismissed] = useState(false);

@@ -104,7 +104,17 @@ Um número não confirmado deve ficar como string vazia: a tabela mostra "See th
 
 Os arquivos ficam em `public/videos` e `public/screenshots` e não devem ser editados, recomprimidos nem renomeados. Cada arquivo de idioma tem um bloco `media`:
 
-- `video`: `src`, `poster`, `caption`, largura, altura e `duration` (duração real do arquivo, em ISO 8601). Usado no `CourseTourVideo`, no `og:image` da página (o poster) e no JSON-LD `VideoObject`.
+- `video`: `src`, `poster`, `caption`, largura, altura e `duration` (duração real do arquivo, em ISO 8601). Usado no `CourseTourVideo` e no JSON-LD `VideoObject`.
+- `video.startAt`: segundo em que começam as telas do curso (hoje `4` nos dois idiomas). Os arquivos abrem com um card de título de 0 a 3 s, que some até 3,75 s; o player começa em `startAt` (fragmento `#t=4` nas fontes) e o loop volta para `startAt`, não para 0. Os arquivos não são cortados. Sem `startAt`, toca do 0 com o `loop` nativo.
+- `shareImage`: imagem de compartilhamento (`og:image`) do guia e da presell do idioma, JPEG 1200x630.
+
+As capas dos vídeos (`public/videos/rocket-<idioma>-tour-poster.webp`, 1280x720) e as imagens de compartilhamento (`public/og/learn-<idioma>.jpg`, 1200x630) são geradas a partir do print de Role Playing de cada idioma, centralizado sobre o fundo `#003049`, sem corte e sem nada desenhado por cima:
+
+```bash
+npm run posters
+```
+
+O script (`scripts/make-video-posters.mjs`, com `sharp`) não roda no build; as imagens geradas vão no commit. A imagem de compartilhamento padrão do site é `public/og-image.jpg` (1200x630), definida em `siteConfig.shareImage`.
 - `levelsImage`: print dos níveis, ao lado da tabela de preços.
 - `dashboardImage`: print do painel, na seção "How the Course Is Organized".
 - `features`: cards de "What the course includes", na ordem em que aparecem. A descrição só pode repetir fatos já verificados.
@@ -184,8 +194,19 @@ Além do `tid`, o link leva os parâmetros de afiliado da ClickBank ([Affiliate 
 |---|---|
 | `traffic_source` | `utm_source` da URL de entrada; sem ele, `googleAds` quando a visita veio com um ID de clique do Google |
 | `campaign` | `cmp` da URL de entrada; sem ele, `utm_campaign` |
-| `creative` | `try-<idioma>` nas presells; nas outras páginas, `utm_content` |
-| `ad` | posição na página: `sticky` no botão da barra fixa do celular; `features` depois que a pessoa usa o botão "See Rocket ... Levels and Pricing" abaixo dos cards |
+| `creative` | página do botão (tabela abaixo) |
+| `ad` | posição do botão na página (tabela abaixo) |
+
+Todo link de afiliado leva `creative` e `ad`: os dois são props obrigatórias do `RocketCta`, então o TypeScript não deixa criar um botão sem eles.
+
+| Página | `creative` | `ad` |
+|---|---|---|
+| `/learn-spanish`, `/learn-french` | `guide-spanish`, `guide-french` | `hero` (topo), `mid` (seção de níveis e preços), `final` (seção final), `sticky` (barra fixa do celular) |
+| `/try-spanish`, `/try-french` | `try-spanish`, `try-french` | `hero`, `steps` (passos do teste grátis), `final`, `sticky` |
+| `/` (home) | `home` | `mid` (seção "About Rocket Languages"; a home não tem botão de afiliado no topo nem no fim) |
+| `/rocket-languages-overview` (e `/rocket-languages-review`, que reaproveita a mesma página) | `rocket-languages-overview` | `hero` e `hero-pricing` (os dois botões do topo), `mid-free-trial` e `mid-pricing` (seções do meio), `final` |
+
+O botão da política de reembolso não é link de afiliado e não leva esses parâmetros.
 | `extclid` | ID de clique do Google Ads (`gclid`, ou `gbraid` / `wbraid`), que o Google adiciona sozinho com a marcação automática |
 
 Os valores são limpos para os caracteres que a ClickBank aceita (letras, números, espaço, `_`, `-`, `+`) e cortados no tamanho máximo de cada parâmetro. Os dois parâmetros ficam no `sessionStorage` junto com os UTMs, então continuam valendo se a pessoa navegar para outra página antes de clicar. Se o link configurado já tiver um `tid`, ele é substituído.

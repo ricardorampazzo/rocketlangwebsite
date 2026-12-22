@@ -4,7 +4,6 @@ import { Faq } from "@/components/Faq";
 import { FeatureShowcase, ZoomableScreenshot } from "@/components/FeatureShowcase";
 import { AffiliateDisclosureNotice, CtaDisclosure } from "@/components/Notice";
 import { OfficialFactCard } from "@/components/OfficialFactCard";
-import { PricingJumpLink } from "@/components/PricingJumpLink";
 import { RocketCta } from "@/components/RocketCta";
 import { Section } from "@/components/Section";
 import { SourceList } from "@/components/SourceList";
@@ -185,6 +184,8 @@ function PackageTable({ packages, caption }: { packages: CoursePackage[]; captio
 export function LanguageLandingPage({ content }: { content: LanguagePageContent }) {
   const pageUrl = absoluteUrl(content.path);
   const locationPrefix = `learn-${content.language}`;
+  // Sent as `creative` on every affiliate link of the guide.
+  const creative = `guide-${content.language}`;
 
   return (
     <>
@@ -258,6 +259,8 @@ export function LanguageLandingPage({ content }: { content: LanguagePageContent 
                   language={content.language}
                   label={content.hero.primaryCta}
                   location={`${locationPrefix} hero`}
+                  placement="hero"
+                  creative={creative}
                 />
                 <a
                   href={`#${PRICING_SECTION_ID}`}
@@ -319,6 +322,7 @@ export function LanguageLandingPage({ content }: { content: LanguagePageContent 
               caption={content.media.video.caption}
               width={content.media.video.width}
               height={content.media.video.height}
+              startAt={content.media.video.startAt}
               label={`${content.courseName} course tour`}
             />
           </div>
@@ -409,11 +413,12 @@ export function LanguageLandingPage({ content }: { content: LanguagePageContent 
             />
           </div>
           <div className="mt-8">
-            <PricingJumpLink
+            <a
               href={`#${PRICING_SECTION_ID}`}
-              label={content.hero.secondaryCta}
-              placement="features"
-            />
+              className="inline-flex min-h-12 items-center justify-center rounded-md border border-slate-300 bg-white px-5 py-3 text-center text-sm font-semibold text-slate-900 hover:border-slate-400"
+            >
+              {content.hero.secondaryCta}
+            </a>
           </div>
           <div className="mt-10 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
             {content.includes.items.map((item) => (
@@ -464,6 +469,8 @@ export function LanguageLandingPage({ content }: { content: LanguagePageContent 
                 language={content.language}
                 label={content.hero.primaryCta}
                 location={`${locationPrefix} pricing`}
+                placement="mid"
+                creative={creative}
               />
             </div>
             <div className="grid gap-1">
@@ -542,6 +549,8 @@ export function LanguageLandingPage({ content }: { content: LanguagePageContent 
                 language={content.language}
                 label={content.hero.primaryCta}
                 location={`${locationPrefix} final`}
+                placement="final"
+                creative={creative}
               />
             </div>
             <p className="max-w-xl text-xs leading-5 text-slate-600">
@@ -566,6 +575,7 @@ export function LanguageLandingPage({ content }: { content: LanguagePageContent 
         language={content.language}
         label={content.hero.primaryCta}
         location={`${locationPrefix} sticky`}
+        creative={creative}
       />
     </>
   );

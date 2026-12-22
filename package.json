@@ -9,7 +9,8 @@
     "preview": "wrangler dev",
     "deploy": "wrangler deploy",
     "lint": "eslint .",
-    "test": "node --test \"scripts/**/*.test.mjs\""
+    "test": "node --test \"scripts/**/*.test.mjs\"",
+    "posters": "node scripts/make-video-posters.mjs"
   },
   "dependencies": {
     "next": "^15.4.5",
@@ -24,6 +25,7 @@
     "@types/react-dom": "^19.1.6",
     "eslint": "^9.32.0",
     "eslint-config-next": "^15.4.5",
+    "sharp": "^0.34.5",
     "tailwindcss": "^4.1.11",
     "typescript": "^5.8.3",
     "wrangler": "^4.172.1"

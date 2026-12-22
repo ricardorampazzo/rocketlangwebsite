@@ -13,6 +13,10 @@ import { rocketLanguagesContent } from "@/content/rocket-languages";
 import { siteConfig } from "@/config/site";
 import { absoluteUrl, metadataFor } from "@/lib/metadata";
 
+// Sent as `creative` on this page's affiliate links. /rocket-languages-review re-exports this
+// page, so it uses the same value.
+const CREATIVE = "rocket-languages-overview";
+
 export const metadata: Metadata = {
   ...metadataFor("/rocket-languages-overview"),
   openGraph: {
@@ -21,7 +25,7 @@ export const metadata: Metadata = {
       "An independent, factual guide to the Rocket Languages course structure, pronunciation tools, language options, mobile access, lifetime access, pricing and refund policy.",
     url: absoluteUrl("/rocket-languages-overview"),
     siteName: siteConfig.name,
-    images: [{ url: absoluteUrl(siteConfig.shareImage), width: 1792, height: 1024 }],
+    images: [{ url: absoluteUrl(siteConfig.shareImage), width: siteConfig.shareImageWidth, height: siteConfig.shareImageHeight }],
     locale: "en_US",
     type: "website",
   },
@@ -97,11 +101,15 @@ export default function RocketLanguagesOverviewPage() {
                   variant="free-trial"
                   label="Try Rocket Languages Free"
                   location="overview hero primary"
+                  placement="hero"
+                  creative={CREATIVE}
                 />
                 <RocketCta
                   variant="pricing"
                   label="Check Current Courses and Pricing"
                   location="overview hero secondary"
+                  placement="hero-pricing"
+                  creative={CREATIVE}
                 />
               </div>
               <div className="mt-5">
@@ -201,6 +209,8 @@ export default function RocketLanguagesOverviewPage() {
                   variant={section.cta.variant}
                   label={section.cta.label}
                   location={`overview ${section.id}`}
+                  placement={`mid-${section.id}`}
+                  creative={CREATIVE}
                 />
               </div>
             ) : null}
@@ -249,6 +259,8 @@ export default function RocketLanguagesOverviewPage() {
               variant="free-trial"
               label="Try Rocket Languages Free"
               location="overview final"
+              placement="final"
+              creative={CREATIVE}
             />
           </div>
         </Section>

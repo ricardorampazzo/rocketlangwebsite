@@ -10,14 +10,13 @@ import {
   rocketConfig,
   type RocketCtaVariant,
 } from "@/config/rocket";
-import {
-  buildAffiliateHref,
-  buildTid,
-  readSessionParams,
-  subscribeToSessionParams,
-} from "@/lib/campaign";
+import { buildAffiliateHref, buildTid, emptySession, readSessionParams } from "@/lib/campaign";
+import type { SessionParams } from "@/lib/campaign";
 import { CONSENT_STORAGE_KEY } from "@/lib/gtag";
 import type { CourseLanguage } from "@/types/content";
+
+// The session parameters do not change while the page is open.
+const subscribeToNothing = () => () => {};
 
 export function RocketCta({
   variant,
@@ -33,12 +32,12 @@ export function RocketCta({
   location: string;
   language?: CourseLanguage;
   /**
-   * Fixed position sent as `ad` (e.g. "sticky"). Without it, `ad` is the block the visitor
-   * used before leaving, if any (e.g. "features").
+   * Position of the button on the page, sent as `ad`: "hero", "mid", "final" or "sticky"
+   * (or another short lower-case name). Required so every affiliate link can be told apart.
    */
-  placement?: string;
-  /** Page variant sent as `creative` (e.g. "try-spanish"). Without it, utm_content is used. */
-  creative?: string;
+  placement: string;
+  /** Page the button is on, sent as `creative`: "guide-spanish", "try-spanish", "home"... */
+  creative: string;
   /** Replaces the default button classes. */
   className?: string;
 }) {
@@ -47,24 +46,21 @@ export function RocketCta({
   const isAffiliateLink = Boolean(getAffiliateUrl(variant, language));
   const tidCode = language ? languageLinks[language].tidCode : "";
 
-  // The server renders the plain link. In the browser the affiliate link also gets the session
-  // UTM parameters, the ClickBank tid (<language><country><campaign>) and the placement (ad).
-  const finalHref = useSyncExternalStore(
-    subscribeToSessionParams,
-    () => {
-      if (!isAffiliateLink) {
-        return href;
-      }
+  function hrefFor(session: SessionParams) {
+    if (!isAffiliateLink) {
+      return href;
+    }
+    const withButton = { ...session, placement, creative };
+    return buildAffiliateHref(href, withButton, buildTid(tidCode, withButton.campaign));
+  }
 
-      const stored = readSessionParams();
-      const session = {
-        ...stored,
-        ...(placement ? { placement } : {}),
-        ...(creative ? { creative } : {}),
-      };
-      return buildAffiliateHref(href, session, buildTid(tidCode, session.campaign));
-    },
-    () => href,
+  // The static HTML already carries what does not depend on the visit: the language part of
+  // the tid, creative (page) and ad (button position). In the browser the link also gets the
+  // visit's UTM parameters, country and campaign (tid), traffic source and click ID.
+  const finalHref = useSyncExternalStore(
+    subscribeToNothing,
+    () => hrefFor(readSessionParams()),
+    () => hrefFor(emptySession),
   );
 
   function handleClick() {
@@ -92,8 +88,8 @@ export function RocketCta({
       destination: finalHref,
       location,
       utm_params: readSessionParams().utm,
-      placement: placement || readSessionParams().placement,
-      creative: creative || undefined,
+      placement,
+      creative,
       clicked_at: new Date().toISOString(),
       affiliate_mode: rocketConfig.affiliateMode,
     });

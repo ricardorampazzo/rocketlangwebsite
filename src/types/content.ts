@@ -91,11 +91,18 @@ export interface LanguagePageMedia {
     caption: string;
     width: number;
     height: number;
+    /**
+     * Second where the course screens start. Before it the file has a title card, which the
+     * player skips on start and on every loop. Leave out to play from 0.
+     */
+    startAt?: number;
     /** ISO 8601 duration of the actual file, e.g. "PT28S". */
     duration: string;
     /** ISO date the screens were recorded. */
     recordedAt: string;
   };
+  /** Share image (og:image), JPEG 1200x630, made by `npm run posters`. */
+  shareImage: MediaImage;
   /** Shown next to the levels and pricing table. */
   levelsImage: MediaImage;
   /** Shown in "How the course is organized". */

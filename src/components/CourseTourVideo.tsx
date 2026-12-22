@@ -16,6 +16,9 @@ function subscribeToReducedMotion(onChange: () => void) {
  * (about 1 MB) through <source media>. With "reduce motion" turned on it never starts by
  * itself: the poster stays up with a play button.
  * The markup never carries the autoplay attribute, so nothing plays before this check runs.
+ * With startAt, the title card at the start of the file is skipped: the sources carry a #t=
+ * media fragment (the browser starts there and never shows the card), and the loop jumps back
+ * to startAt instead of 0.
  */
 export function CourseTourVideo({
   src,
@@ -25,6 +28,7 @@ export function CourseTourVideo({
   width,
   height,
   label,
+  startAt = 0,
 }: {
   src: string;
   /** Lighter file used on screens up to 767 px wide. */
@@ -35,6 +39,8 @@ export function CourseTourVideo({
   height: number;
   /** Accessible name, e.g. "Rocket Spanish course tour". */
   label: string;
+  /** Second to start (and loop back to) instead of 0. */
+  startAt?: number;
 }) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const [showControls, setShowControls] = useState(false);
@@ -85,6 +91,25 @@ export function CourseTourVideo({
   }
 
   const showPlayButton = !autoPlays && !startedByUser;
+  const skipsIntro = startAt > 0;
+  const fragment = skipsIntro ? `#t=${startAt}` : "";
+
+  // Fallback for a browser that ignores the #t= fragment.
+  function skipIntro() {
+    const video = videoRef.current;
+    if (video && skipsIntro && video.currentTime < startAt) {
+      video.currentTime = startAt;
+    }
+  }
+
+  function loopFromStart() {
+    const video = videoRef.current;
+    if (!video) {
+      return;
+    }
+    video.currentTime = startAt;
+    video.play().catch(() => {});
+  }
 
   return (
     <figure className="mx-auto w-full max-w-[960px]">
@@ -96,7 +121,10 @@ export function CourseTourVideo({
           height={height}
           poster={poster}
           muted
-          loop
+          // The native loop would go back to 0 and show the title card again.
+          loop={!skipsIntro}
+          onEnded={skipsIntro ? loopFromStart : undefined}
+          onLoadedMetadata={skipIntro}
           playsInline
           // Nothing but the poster loads until the video is on screen and play() is called.
           preload="none"
@@ -114,9 +142,9 @@ export function CourseTourVideo({
           }}
         >
           {mobileSrc ? (
-            <source src={mobileSrc} type="video/mp4" media="(max-width: 767px)" />
+            <source src={`${mobileSrc}${fragment}`} type="video/mp4" media="(max-width: 767px)" />
           ) : null}
-          <source src={src} type="video/mp4" />
+          <source src={`${src}${fragment}`} type="video/mp4" />
         </video>
         {showPlayButton ? (
           <button

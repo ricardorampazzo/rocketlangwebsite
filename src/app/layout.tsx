@@ -23,7 +23,7 @@ export const metadata: Metadata = {
     description: siteConfig.defaultDescription,
     url: absoluteUrl("/"),
     siteName: siteConfig.name,
-    images: [{ url: absoluteUrl(siteConfig.shareImage), width: 1792, height: 1024 }],
+    images: [{ url: absoluteUrl(siteConfig.shareImage), width: siteConfig.shareImageWidth, height: siteConfig.shareImageHeight }],
     locale: "en_US",
     type: "website",
   },

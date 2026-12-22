@@ -152,7 +152,13 @@ export default function HomePage() {
         </dl>
         <p className="mt-4 text-xs leading-5 text-slate-600">{homeContent.rocket.factsNote}</p>
         <div className="mt-6 flex flex-wrap items-center gap-4">
-          <RocketCta variant="free-trial" label={homeContent.rocket.cta} location="home rocket" />
+          <RocketCta
+            variant="free-trial"
+            label={homeContent.rocket.cta}
+            location="home rocket"
+            placement="mid"
+            creative="home"
+          />
           <Link
             href={homeContent.rocket.overviewLink.href}
             className="text-sm font-semibold text-teal-800 underline underline-offset-2"

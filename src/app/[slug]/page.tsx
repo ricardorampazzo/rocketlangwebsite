@@ -58,10 +58,10 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     return {};
   }
 
-  // Share image: the course tour poster instead of the site-wide image.
+  // Share image: a real course screen (JPEG 1200x630) instead of the site-wide image.
   const base = metadataFor(content.path);
-  const { poster, width, height } = content.media.video;
-  const shareImage = { url: absoluteUrl(poster), width, height, alt: `${content.courseName} course tour` };
+  const { src, width, height, alt } = content.media.shareImage;
+  const shareImage = { url: absoluteUrl(src), width, height, alt };
 
   return {
     ...base,
